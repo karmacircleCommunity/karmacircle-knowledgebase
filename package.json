@@ -1,0 +1,21 @@
+{
+  "name": "karmacircle-knowledgebase",
+  "private": true,
+  "version": "0.1.0",
+  "description": "KarmaCircle's knowledge base: how the platform works, for people and for AI tools. Deployed at knowledgebase.karmacircle.org.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.13",
+    "astro-mermaid": "^2.2.1",
+    "mermaid": "^12.4.0",
+    "sharp": "^0.35.6",
+    "starlight-llms-txt": "^0.12.0"
+  }
+}
