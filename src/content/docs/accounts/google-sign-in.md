@@ -21,15 +21,15 @@ sequenceDiagram
   participant W as Web app
   participant A as API
   participant G as Google
-  U->>W: Press Continue with Google
-  W->>A: Ask for Google address
+  U->>W: Continue with Google
+  W->>A: Ask for Google URL
   A-->>W: Google URL
   W->>G: Open Google
   U->>G: Choose account
   G->>A: Callback with code
-  A->>A: Find or create account
-  A-->>W: Set cookie and redirect home
-  W->>A: Fetch signed-in user
+  A->>A: Find or create
+  A-->>W: Set cookie, redirect
+  W->>A: Fetch user
   A-->>W: User details
   W-->>U: Signed in
 ```

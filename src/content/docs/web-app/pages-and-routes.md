@@ -52,37 +52,49 @@ The route list is [routesConfig.tsx](https://github.com/karmacircleCommunity/Kar
 Every page except `/` is lazy-loaded, so its code downloads the first time someone opens it.
 The diagram shows how people move between the main pages.
 
+Public pages, sign-in and organization setup.
+
 ```mermaid
 flowchart TD
     Home["/ Home"]
-    Auth["Sign in or sign up"]
+    Auth["Sign in<br/>or sign up"]
     Orgs["/organizations"]
-    OrgPage["Organization profile"]
+    OrgPage["Organization<br/>profile"]
     Events["/events"]
     EventPage["Event page"]
-    Mine["/events/mine"]
-    ProfileSetup["/user/setup"]
-    OrgSetup["/organization/setup"]
-    Dash["/dashboard"]
-    Create["Create or edit event"]
-    Attendees["Attendees"]
+    OrgSetup["/organization/<br/>setup"]
 
     Home --> Auth
     Home --> Orgs
     Home --> Events
     Orgs --> OrgPage
     Events --> EventPage
-    EventPage -->|"Join, signed out"| Auth
-    Auth -->|"Signed in, no return page"| Home
-    Auth -->|"New organization"| OrgSetup
+    EventPage -->|"Join,<br/>signed out"| Auth
+    Auth -->|"Signed in,<br/>no return page"| Home
+    Auth -->|"New<br/>organization"| OrgSetup
+```
+
+Signed-in pages and event hosting.
+
+```mermaid
+flowchart TD
+    Home["/ Home"]
+    OrgSetup["/organization/<br/>setup"]
+    ProfileSetup["/user/setup"]
+    Mine["/events/mine"]
+    Dash["/dashboard"]
+    EventPage["Event page"]
+    Create["Create or<br/>edit event"]
+    Attendees["Attendees"]
+
+    Home --> ProfileSetup
+    Home --> Mine
+    Home --> Dash
     Mine --> EventPage
     Mine -->|"Hosting"| Create
     Create --> Attendees
     Dash --> Create
     OrgSetup --> Dash
-    Home --> ProfileSetup
-    Home --> Mine
-    Home --> Dash
 ```
 
 1. The navbar links to Organizations and Events from every page.

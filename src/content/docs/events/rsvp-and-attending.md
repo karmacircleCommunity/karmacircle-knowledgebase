@@ -27,16 +27,16 @@ sequenceDiagram
     participant A as API
     participant D as Database
     P->>W: Click join
-    W->>A: POST /events/uid/join with optional note
-    A->>D: Lock the event row
-    A->>D: Look up invite and existing registration
+    W->>A: POST join, optional note
+    A->>D: Lock event row
+    A->>D: Find invite, registration
     A->>A: Decide status
-    A->>D: Insert registration, take a spot if going
-    A->>D: Queue emails in the same transaction
+    A->>D: Insert registration
+    A->>D: Queue emails
     D-->>A: Commit
-    A->>A: Wake the worker
-    A-->>W: status going, pending or waitlisted
-    W-->>P: Button and message update
+    A->>A: Wake worker
+    A-->>W: going, pending, waitlisted
+    W-->>P: Update button
 ```
 
 1. `POST /events/:uid/join` runs in one transaction that locks the event row, so the last spot cannot be taken twice.

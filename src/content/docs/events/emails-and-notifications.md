@@ -43,14 +43,14 @@ It saves a job in the same database transaction as the change, and a separate Go
 sequenceDiagram
     participant U as Request
     participant A as API
-    participant D as Postgres jobs table
-    participant W as Go worker
-    participant R as Email provider
-    U->>A: Join, cancel, edit, invite or decide
-    A->>D: Save the change and the email job together
-    A->>W: POST /wake after commit
-    W->>D: Claim oldest due job, lease 2 minutes
-    W->>R: Send batch with an idempotency key
+    participant D as Jobs table
+    participant W as Worker
+    participant R as Email
+    U->>A: Join, cancel, edit,<br/>invite or decide
+    A->>D: Save change and job
+    A->>W: POST /wake
+    W->>D: Claim due job
+    W->>R: Send batch
     alt Accepted
         W->>D: Mark done
     else Failure

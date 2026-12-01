@@ -18,7 +18,7 @@ The full step-by-step guide is [`docs/LocalDevSetup.md`](https://github.com/karm
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   B([Browser]) -->|3000| W[Web app]
   B -->|5050| A[API]
   A -->|5432| D[(PostgreSQL)]

@@ -12,16 +12,20 @@ It is written for two readers at once: a person who wants the picture, and an AI
 
 ```mermaid
 flowchart TD
-  S[Start here] --> F[Feature areas]
-  S --> PL[Platform]
-  F --> EV[Events]
-  F --> OR[Organizations]
-  F --> PA[Payments]
-  F --> AC[Accounts]
-  F --> WA[Web app]
-  PL --> AR[Architecture and tech stack]
-  PL --> DB[Database and jobs]
-  PL --> DE[Deployment]
+  S[Start here] --> F
+  S --> PL
+  subgraph F[Feature areas]
+    direction TB
+    EV[Events] ~~~ OR[Organizations]
+    OR ~~~ PA[Payments]
+    PA ~~~ AC[Accounts]
+    AC ~~~ WA[Web app]
+  end
+  subgraph PL[Platform]
+    direction TB
+    AR["Architecture<br/>and tech stack"] ~~~ DB["Database<br/>and jobs"]
+    DB ~~~ DE[Deployment]
+  end
 ```
 
 - **Start here** gives the big picture and the words we use.

@@ -1,33 +1,15 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
-import mermaid from "astro-mermaid";
 import starlightLlmsTxt from "starlight-llms-txt";
 
 export default defineConfig({
   site: "https://knowledgebase.karmacircle.org",
+  vite: {
+    // Mermaid is one large chunk, loaded only on pages that have a diagram.
+    build: { chunkSizeWarningLimit: 3000 },
+  },
   integrations: [
-    // Must come before Starlight so ```mermaid blocks are handled first.
-    mermaid({
-      theme: "base",
-      autoTheme: true,
-      enableLog: false,
-      mermaidConfig: {
-        // Hand-drawn (Excalidraw-like) look for every diagram.
-        look: "handDrawn",
-        handDrawnSeed: 7,
-        fontFamily: "Poppins, sans-serif",
-        flowchart: { curve: "basis", htmlLabels: true },
-        themeVariables: {
-          primaryColor: "#faf4ec",
-          primaryBorderColor: "#a8623e",
-          primaryTextColor: "#212529",
-          lineColor: "#8f5236",
-          secondaryColor: "#f5f1ea",
-          tertiaryColor: "#fffcf7",
-        },
-      },
-    }),
     starlight({
       title: "KarmaCircle Knowledge Base",
       description:
@@ -54,6 +36,9 @@ export default defineConfig({
       },
       lastUpdated: true,
       customCss: ["./src/styles/brand.css"],
+      components: {
+        Head: "./src/components/Head.astro",
+      },
       sidebar: [
         {
           label: "Start here",

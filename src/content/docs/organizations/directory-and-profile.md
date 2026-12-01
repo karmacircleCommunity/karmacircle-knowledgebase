@@ -20,12 +20,12 @@ Both are open to people who are not signed in.
 ## How it works
 
 ```mermaid
-flowchart LR
-    A[Directory page] --> B[GET /organizations]
-    B --> C[Live only, filtered, sorted]
-    C --> D[Cards in pages of 12]
+flowchart TD
+    A[Directory page] --> B["GET<br/>/organizations"]
+    B --> C["Live only,<br/>filtered, sorted"]
+    C --> D["Cards in<br/>pages of 12"]
     D --> E[Open profile]
-    E --> F[GET /organizations/handle]
+    E --> F["GET<br/>/organizations/handle"]
     F --> G[Profile sections]
 ```
 

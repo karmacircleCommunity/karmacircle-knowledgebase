@@ -28,14 +28,14 @@ sequenceDiagram
     V->>W: Choose amount
     W->>A: POST order
     A->>R: Create order
-    A->>D: Save order created
+    A->>D: Save order
     A-->>W: Order id, amount
     W->>R: Open Checkout
     V->>R: Pay
     R-->>W: Payment id, signature
     W->>A: POST verify
     A->>D: Mark paid, credit total
-    A-->>W: paid, raised total
+    A-->>W: Paid, raised total
 ```
 
 1. The web app calls `POST /payment/organizations/:handle/order` with `amount` in rupees and an optional `supporterName`.

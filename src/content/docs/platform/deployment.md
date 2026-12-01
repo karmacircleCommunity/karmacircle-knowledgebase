@@ -21,15 +21,15 @@ Each has its own Vercel project for the web app, its own Vercel project for the 
 The Go worker is hosted on Render.
 
 ```mermaid
-flowchart LR
-  P[Push to dev or main] --> F{Path filter}
-  F -->|apps/api or lockfile| VA[Validate]
-  F -->|apps/web or lockfile| VW[Validate]
-  VA --> M[Apply migrations]
-  M --> PA[vercel pull and build]
-  PA --> DA[vercel deploy prebuilt]
-  VW --> PW[vercel pull and build]
-  PW --> DW[vercel deploy prebuilt]
+flowchart TD
+  P["Push to<br/>dev or main"] --> F{Path filter}
+  F -->|"apps/api or<br/>lockfile"| VA[Validate]
+  F -->|"apps/web or<br/>lockfile"| VW[Validate]
+  VA --> M["Apply<br/>migrations"]
+  M --> PA["vercel pull<br/>and build"]
+  PA --> DA["vercel deploy<br/>prebuilt"]
+  VW --> PW["vercel pull<br/>and build"]
+  PW --> DW["vercel deploy<br/>prebuilt"]
 ```
 
 ### The pipeline, step by step

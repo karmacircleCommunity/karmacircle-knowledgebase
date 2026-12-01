@@ -20,22 +20,31 @@ This is what happens when someone joins:
 
 ```mermaid
 flowchart TD
-    A[Person joins] --> B{Event cancelled, started, draft or own host?}
-    B -->|Yes| X[Refused]
-    B -->|No| C{Already registered?}
-    C -->|Yes, and invited, not going| G1[Move to going and use the invite]
-    C -->|Yes, declined, no invite| X2[403 not approved]
-    C -->|Yes, otherwise| S[Keep current standing]
-    C -->|No| D{Invite-only and not invited?}
-    D -->|Yes| X3[403 invite-only]
+    A[Person joins] --> B{"Event open<br/>to joining?"}
+    B -->|No| X[Refused]
+    B -->|Yes| C{"Already<br/>registered?"}
+    C -->|Yes| R["See the next<br/>diagram"]
+    C -->|No| D{"Invite-only and<br/>not invited?"}
+    D -->|Yes| X
     D -->|No| E{Invited?}
-    E -->|Yes| G2[Going, capacity ignored]
+    E -->|Yes| G2["Going, capacity<br/>ignored"]
     E -->|No| F{Event full?}
-    F -->|Yes, waitlist off| X4[409 full]
-    F -->|Yes, waitlist on| W[Waitlisted]
+    F -->|"Yes, waitlist on"| W[Waitlisted]
+    F -->|"Yes, waitlist off"| X
     F -->|No| H{Access level}
     H -->|open| G3[Going]
     H -->|approval| P[Pending]
+```
+
+"Open to joining" means the event is published, has not started, and the person is not its host.
+Someone who already has a registration is handled like this:
+
+```mermaid
+flowchart TD
+    C[Already registered] --> Q{Current standing}
+    Q -->|"Invited,<br/>not going"| G1["Going,<br/>invite used"]
+    Q -->|"Declined,<br/>no invite"| X2["Refused,<br/>not approved"]
+    Q -->|Otherwise| S["Keeps current<br/>standing"]
 ```
 
 1. A refusal comes first for a cancelled event, one that has started, a draft, or the hosting organization.

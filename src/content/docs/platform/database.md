@@ -23,18 +23,15 @@ Each table is defined in TypeScript next to the module that owns it.
 Only the key columns are drawn.
 The model files hold every column.
 
+Accounts, organizations, their follows and their profile views.
+
 ```mermaid
 erDiagram
   users ||--o{ organizations : owns
   users ||--o{ organization_follows : follows
-  users ||--o{ event_registrations : registers
   organizations ||--o{ organization_follows : followed_by
   organizations ||--o{ organization_analytics_events : viewed
   organizations ||--o{ organization_view_daily : daily_totals
-  organizations ||--o{ events : hosts
-  organizations ||--o{ payment_orders : receives
-  events ||--o{ event_registrations : has
-  events ||--o{ event_invites : invites
 
   users {
     uuid id PK
@@ -67,6 +64,23 @@ erDiagram
     int views
     int demo_views
   }
+```
+
+Events, who registers for them and who is invited.
+
+```mermaid
+erDiagram
+  organizations ||--o{ events : hosts
+  users ||--o{ event_registrations : registers
+  events ||--o{ event_registrations : has
+  events ||--o{ event_invites : invites
+
+  users {
+    uuid id PK
+  }
+  organizations {
+    text handle UK
+  }
   events {
     uuid id PK
     text uid UK
@@ -87,6 +101,17 @@ erDiagram
     text event_uid FK
     text email
   }
+```
+
+Payments, plus the job queue and the rate limit counters.
+
+```mermaid
+erDiagram
+  organizations ||--o{ payment_orders : receives
+
+  organizations {
+    text handle UK
+  }
   payment_orders {
     uuid id PK
     text organization_handle FK
@@ -106,6 +131,12 @@ erDiagram
     int count
     timestamptz reset_at
   }
+```
+
+Two more tables that stand alone.
+
+```mermaid
+erDiagram
   products {
     uuid id PK
     text product_slug UK

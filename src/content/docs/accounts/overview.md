@@ -23,13 +23,13 @@ Everyone signs in the same way, and the account type decides what they can do ne
 ## How a session works
 
 ```mermaid
-flowchart LR
-  A[Sign in or sign up] --> B[Server sets Token cookie]
-  B --> C[Browser sends cookie on each request]
+flowchart TD
+  A["Sign in<br/>or sign up"] --> B["Server sets<br/>Token cookie"]
+  B --> C["Browser sends<br/>cookie each request"]
   C --> D{Still valid?}
   D -- yes --> E[Request allowed]
   D -- no --> F[Signed out]
-  G[Logout or password reset] --> H[All sessions ended]
+  G["Logout or<br/>password reset"] --> H["All sessions<br/>ended"]
   H --> F
 ```
 

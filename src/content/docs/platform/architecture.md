@@ -18,48 +18,44 @@ All three share one PostgreSQL database.
 
 ## The whole system
 
+The three programs and the database, with where each one runs.
+
 ```mermaid
-flowchart LR
+flowchart TD
   U([Browser])
-
-  subgraph VW[Vercel - web project]
-    W[Web app<br/>React and Vite]
-  end
-
-  subgraph VA[Vercel - API project]
-    A[API<br/>Express function]
-  end
-
-  subgraph N[Neon]
-    D[(PostgreSQL 17)]
-  end
-
-  subgraph R[Render]
-    K[Go worker]
-  end
-
-  subgraph X[External services]
-    RS[Resend<br/>email]
-    VB[Vercel Blob<br/>images]
-    RP[Razorpay<br/>payments]
-    GO[Google<br/>sign-in]
-    GE[Geoapify<br/>address lookup]
-    AN[Vercel Analytics]
-  end
-
+  W["Web app<br/>React and Vite<br/>on Vercel"]
+  A["API<br/>Express function<br/>on Vercel"]
+  D[("PostgreSQL 17<br/>on Neon")]
+  K["Go worker<br/>on Render"]
   U -->|loads pages| W
-  U -->|HTTPS and cookie| A
-  U -->|checkout| RP
-  U -->|upload image| VB
-  U -->|address search| GE
-  W -->|page views| AN
+  U -->|HTTPS, cookie| A
   A -->|queries| D
-  A -->|reset email| RS
-  A -->|orders, verify| RP
-  A -->|upload token| VB
-  A -->|OAuth| GO
   A -->|POST /wake| K
   K -->|claims jobs| D
+```
+
+The browser and the web app also call these outside services directly.
+
+```mermaid
+flowchart TD
+  U([Browser])
+  W[Web app]
+  U -->|checkout| RP["Razorpay<br/>payments"]
+  U -->|upload image| VB["Vercel Blob<br/>images"]
+  U -->|address search| GE["Geoapify<br/>addresses"]
+  W -->|page views| AN["Vercel<br/>Analytics"]
+```
+
+The API and the worker call these outside services.
+
+```mermaid
+flowchart TD
+  A[API]
+  K[Go worker]
+  A -->|reset email| RS["Resend<br/>email"]
+  A -->|orders, verify| RP["Razorpay<br/>payments"]
+  A -->|upload token| VB["Vercel Blob<br/>images"]
+  A -->|OAuth| GO["Google<br/>sign-in"]
   K -->|batch email| RS
 ```
 
@@ -85,19 +81,19 @@ See [Jobs and worker](/platform/jobs-and-worker/).
 sequenceDiagram
   participant B as Browser
   participant V as Vercel
-  participant G as Connection gate
-  participant E as Express app
+  participant G as Gate
+  participant E as Express
   participant DB as PostgreSQL
 
-  B->>V: HTTPS request with Token cookie
-  V->>G: rewrite to the API function
-  G->>DB: select 1 (once per instance)
-  G->>E: hand over the request
-  E->>E: middleware chain
-  E->>DB: requireAuth reads token version
-  E->>E: validate, then controller and service
+  B->>V: Request with cookie
+  V->>G: Rewrite to function
+  G->>DB: select 1
+  G->>E: Hand over
+  E->>E: Middleware chain
+  E->>DB: Read token version
+  E->>E: Validate, service
   E->>DB: Drizzle query
-  DB-->>E: rows
+  DB-->>E: Rows
   E-->>B: JSON response
 ```
 

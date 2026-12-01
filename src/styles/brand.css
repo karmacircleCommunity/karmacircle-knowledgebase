@@ -38,6 +38,29 @@
   --sl-color-black: #fffcf7;
 }
 
+/* Keep the full site name visible next to the search and menu buttons on phones. */
+@media (max-width: 30rem) {
+  .site-title {
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .site-title img {
+    height: 1.75rem;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .site-title {
+    gap: 0.375rem;
+    font-size: 0.78rem;
+  }
+
+  .site-title img {
+    height: 1.5rem;
+  }
+}
+
 h1,
 h2,
 h3,
@@ -47,17 +70,112 @@ h4,
   letter-spacing: -0.01em;
 }
 
-/* Diagrams: give hand-drawn figures room and keep wide ones scrollable on phones. */
+/* Diagrams: fit the column; keep diagrams narrow enough that labels stay readable. */
 .sl-markdown-content pre.mermaid {
+  margin-block: 1.5rem;
   background: transparent;
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 14px;
-  padding: 1.25rem 1rem;
+  /* Room at the top for the Expand button, so it never covers the drawing. */
+  padding: 2.75rem 1rem 1.25rem;
   overflow-x: auto;
   text-align: center;
+  font-family: var(--sl-font);
+  white-space: pre;
+  position: relative;
+}
+
+/* Hide the diagram source until it has been drawn. */
+.sl-markdown-content .expressive-code:has(pre[data-language="mermaid"]) {
+  visibility: hidden;
+}
+
+.sl-markdown-content pre.mermaid:not([data-processed]) {
+  color: transparent;
+  min-height: 8rem;
 }
 
 .sl-markdown-content pre.mermaid svg {
+  display: inline-block;
   max-width: 100%;
+  height: auto;
+}
+
+.diagram-expand {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  font: 500 0.8125rem/1.4 var(--sl-font);
+  color: var(--sl-color-gray-2);
+  background: var(--sl-color-black);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.diagram-expand:hover,
+.diagram-expand:focus-visible {
+  color: var(--sl-color-accent-high);
+  border-color: var(--sl-color-accent);
+}
+
+.diagram-viewer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(96vw, 1600px);
+  max-width: none;
+  height: min(92vh, 1100px);
+  max-height: none;
+  padding: 0;
+  color: var(--sl-color-white);
+  background: var(--sl-color-black);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 14px;
+}
+
+.diagram-viewer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.diagram-viewer__bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  font: 600 0.9375rem/1.4 "Outfit", var(--sl-font);
+  background: var(--sl-color-black);
+  border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+.diagram-viewer__close {
+  padding: 0.25rem 0.875rem;
+  font: 500 0.875rem/1.4 var(--sl-font);
+  color: var(--sl-color-white);
+  background: transparent;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.diagram-viewer__close:focus-visible,
+.diagram-expand:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
+
+.diagram-viewer__body {
+  height: calc(100% - 3.25rem);
+  overflow: auto;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.diagram-viewer__body svg {
+  max-width: none;
   height: auto;
 }

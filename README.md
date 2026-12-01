@@ -31,7 +31,7 @@ The build also writes `llms.txt`, `llms-small.txt` and `llms-full.txt` for AI to
 ## Stack
 
 - [Astro](https://astro.build) with [Starlight](https://starlight.astro.build).
-- [Mermaid](https://mermaid.js.org) diagrams drawn in a hand-drawn style through `astro-mermaid`.
+- [Mermaid](https://mermaid.js.org) diagrams drawn in the browser in a hand-drawn style with the brand palette (`src/components/Head.astro`).
 - [starlight-llms-txt](https://github.com/delucis/starlight-llms-txt) for the AI-readable copies.
 - Deployed on Vercel.
 

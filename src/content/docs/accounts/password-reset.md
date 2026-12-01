@@ -23,12 +23,12 @@ sequenceDiagram
   participant E as Email
   U->>W: Enter email
   W->>A: Request reset
-  A-->>W: Same answer for any email
+  A-->>W: Same answer either way
   A->>E: Send reset link
   E-->>U: Email with link
-  U->>W: Open link and set new password
-  W->>A: Send token and new password
-  A->>A: Save password, end all sessions
+  U->>W: Open link, set password
+  W->>A: Token, new password
+  A->>A: Save, end sessions
   A-->>W: Success
   W-->>U: Go to sign in
 ```

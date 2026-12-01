@@ -17,11 +17,11 @@ Use this page to find which screen does what, and which address opens it.
 
 ```mermaid
 flowchart TD
-    L["/events list"] --> D["/events/:eventId detail"]
+    L["/events<br/>list"] --> D["/events/:eventId<br/>detail"]
     D --> M["/events/mine"]
-    M --> N["/organization/events/new"]
-    M --> E["/organization/events/:eventId/edit"]
-    M --> T["/organization/events/:eventId/attendees"]
+    M --> N["/organization/<br/>events/new"]
+    M --> E["/organization/<br/>events/:eventId/<br/>edit"]
+    M --> T["/organization/<br/>events/:eventId/<br/>attendees"]
     N --> D
     E --> M
 ```

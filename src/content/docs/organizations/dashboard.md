@@ -18,12 +18,12 @@ It is at `/dashboard` and needs an organization account.
 ## How it works
 
 ```mermaid
-flowchart LR
-    W[Dashboard page] -->|every 60 s| A[GET /organizations/dashboard]
+flowchart TD
+    W["Dashboard<br/>page"] -->|every 60 s| A["GET<br/>/organizations/<br/>dashboard"]
     A --> O[Organization]
-    A --> E[Hosted events]
-    A --> F[Followers and views]
-    A --> S[Paid support orders]
+    A --> E["Hosted<br/>events"]
+    A --> F["Followers<br/>and views"]
+    A --> S["Paid support<br/>orders"]
     O --> R[One response]
     E --> R
     F --> R

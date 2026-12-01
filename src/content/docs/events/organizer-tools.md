@@ -22,16 +22,14 @@ An organization manages its events from two screens: the Hosting side of My Even
 
 ```mermaid
 flowchart TD
-    A[My Events, Hosting] --> B[Pick an event, Attendees]
+    A["My Events,<br/>Hosting"] --> B["Pick event,<br/>Attendees"]
     B --> C[Attendee page]
-    C --> D{Tab}
-    D -->|Going| E[Check in or undo]
-    D -->|Requests| F[Approve or decline]
-    D -->|Waitlist| G[Move up or decline]
-    D -->|Declined| H[Approve again]
-    C --> I[Search by name or email]
-    C --> J[Export CSV]
-    C --> K[Invite people]
+    C --> TOOLS["Search, export CSV,<br/>invite people"]
+    C --> T{Which tab?}
+    T -->|Going| E["Check in<br/>or undo"]
+    T -->|Requests| F["Approve<br/>or decline"]
+    T -->|Waitlist| G["Move up<br/>or decline"]
+    T -->|Declined| H["Approve<br/>again"]
 ```
 
 ### My Events, Hosting

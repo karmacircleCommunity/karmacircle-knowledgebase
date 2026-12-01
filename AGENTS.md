@@ -9,7 +9,8 @@ When a page and the code disagree, the code wins and the page must be fixed.
 
 - Astro with Starlight. Pages are Markdown or MDX in `src/content/docs/`.
 - The sidebar is generated from each folder; set `sidebar.order` in frontmatter to order pages.
-- Diagrams are Mermaid code blocks (```mermaid). The site config draws them in a hand-drawn style, so write plain Mermaid with no styling or `%%{init}%%` lines.
+- Diagrams are Mermaid code blocks (```mermaid). `src/components/Head.astro` draws them in a hand-drawn style with the brand palette for light and dark, so write plain Mermaid with no styling or `%%{init}%%` lines.
+  Diagrams shrink to fit the page column, so keep them narrow: prefer top-to-bottom (`flowchart TD`), at most about five boxes side by side, and split a big picture into several diagrams.
 - `starlight-llms-txt` publishes `/llms.txt`, `/llms-small.txt` and `/llms-full.txt` for AI tools.
 - `npm run dev` serves the site locally; `npm run build` must pass before a commit.
 
