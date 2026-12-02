@@ -9,29 +9,42 @@ Only organization accounts can create and run events.
 
 ## The life of an event
 
+<Callout title="In short">
+First the organization fills in the event's details: its name and kind, who can attend, the dates, and where it happens.
+Then it either saves the event as a draft to finish later, or publishes it straight away.
+Once published, people can find the event and join it, until it ends or the organization cancels it.
+</Callout>
+
 <Flow
-  caption="An event moves through a few simple stages."
+  caption="From filling in the details to a finished event. Hover a box to light up where it leads."
   steps={[
-    { id: 'draft', label: 'Draft', note: 'Saved, only the organization sees it', kind: 'event' },
-    { id: 'live', label: 'Published', note: 'Public, people can join', kind: 'web' },
+    { id: 'details', label: 'Fill in the details', note: 'Name, kind, who can attend, dates and place', kind: 'event', href: '/docs/events/create-and-publish' },
+    { id: 'draft', label: 'Draft', note: 'Saved, only the organization sees it', kind: 'data' },
+    { id: 'live', label: 'Published', note: 'Public, anyone can see it', kind: 'web' },
+    { id: 'join', label: 'People join', note: 'Until the spots fill, then a waitlist if set', kind: 'person', href: '/docs/events/find-and-join' },
     { id: 'cancelled', label: 'Cancelled', note: 'Stays visible with a badge', kind: 'time' },
     { id: 'past', label: 'Past', note: 'The end time has gone by', kind: 'done' },
   ]}
   links={[
+    { from: 'details', to: 'draft', label: 'save for later' },
+    { from: 'details', to: 'live', label: 'publish now' },
     { from: 'draft', to: 'live', label: 'publish' },
-    { from: 'live', to: 'draft', label: 'unpublish, if nobody joined' },
+    { from: 'live', to: 'join' },
+    { from: 'join', to: 'past', label: 'event ends' },
     { from: 'live', to: 'cancelled', label: 'cancel' },
-    { from: 'live', to: 'past', label: 'ends' },
     { from: 'cancelled', to: 'past', label: 'ends' },
   ]}
 />
 
 <Steps>
 <Step>
-**Draft.** The organization saves the event with just the basics and finishes it later.
+**Fill in the details.** A short form asks for the name, the kind of event, who can attend, the dates and the place or meeting link.
 </Step>
 <Step>
-**Published.** Everyone can see the event and join it.
+**Draft or publish.** A draft only needs the basics and stays private, so it can be finished later. Publishing needs everything filled in.
+</Step>
+<Step>
+**Published.** Everyone can see the event and join it. While nobody has joined yet, the organization can still unpublish it back to a draft.
 </Step>
 <Step>
 **Cancelled.** The organization calls it off. This cannot be undone, and everyone involved gets an email.

@@ -31,20 +31,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 /** What a box stands for. It picks the icon and the tint. */
 export type FlowKind =
-  | 'person'
-  | 'org'
-  | 'event'
-  | 'money'
-  | 'email'
-  | 'system'
-  | 'data'
-  | 'time'
-  | 'done'
-  | 'web';
+  'person' | 'org' | 'event' | 'money' | 'email' | 'system' | 'data' | 'time' | 'done' | 'web';
 
 export type FlowStep = {
   id: string;
@@ -87,18 +78,29 @@ function nodeHeight(step: FlowStep) {
   return 34 + lines(step.label, 20) * 20 + (step.note ? lines(step.note, 28) * 17 : 0);
 }
 
-type StepNode = Node<FlowStep & { active: boolean }, 'step'>;
+/**
+ * Which boxes and links are lit. Kept in context, not in node or edge data, so
+ * hovering never hands React Flow new nodes: new nodes get measured again,
+ * which made the drawing flicker under the pointer.
+ */
+const Lit = createContext<{ nodes: Set<string>; edges: Set<string> }>({
+  nodes: new Set(),
+  edges: new Set(),
+});
 
-function StepBox({ data, targetPosition, sourcePosition }: NodeProps<StepNode>) {
+type StepNode = Node<FlowStep, 'step'>;
+
+function StepBox({ id, data, targetPosition, sourcePosition }: NodeProps<StepNode>) {
   const { icon: Icon, tint } = kinds[data.kind ?? 'system'];
+  const active = useContext(Lit).nodes.has(id);
   const body = (
     <div
       className="flex size-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left shadow-sm transition-shadow"
       style={{
         width: NODE_WIDTH,
         background: 'var(--color-fd-card)',
-        borderColor: data.active ? 'var(--color-fd-primary)' : 'var(--color-fd-border)',
-        boxShadow: data.active ? '0 0 0 3px var(--color-fd-accent)' : undefined,
+        borderColor: active ? 'var(--color-fd-primary)' : 'var(--color-fd-border)',
+        boxShadow: active ? '0 0 0 3px var(--color-fd-accent)' : undefined,
       }}
     >
       <span
@@ -137,14 +139,17 @@ function StepBox({ data, targetPosition, sourcePosition }: NodeProps<StepNode>) 
 const nodeTypes = { step: StepBox };
 
 type Point = { x: number; y: number };
-type RoutedEdge = Edge<{ points: Point[]; label?: string; labelAt?: Point; lit: boolean }, 'routed'>;
+type RoutedEdge = Edge<{ points: Point[]; label?: string; labelAt?: Point }, 'routed'>;
 
 // A line through the points dagre routed, with softened corners.
 function smoothPath(points: Point[]) {
   if (points.length < 2) return '';
   let path = `M ${points[0].x} ${points[0].y}`;
   for (let i = 1; i < points.length - 1; i++) {
-    const mid = { x: (points[i].x + points[i + 1].x) / 2, y: (points[i].y + points[i + 1].y) / 2 };
+    const mid = {
+      x: (points[i].x + points[i + 1].x) / 2,
+      y: (points[i].y + points[i + 1].y) / 2,
+    };
     path += ` Q ${points[i].x} ${points[i].y} ${mid.x} ${mid.y}`;
   }
   const last = points[points.length - 1];
@@ -155,11 +160,26 @@ function smoothPath(points: Point[]) {
  * Draws a link along the route dagre worked out. Dagre also keeps a free spot
  * for each label, so labels never sit on top of each other or on a box.
  */
-function Routed({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
+function Routed({ id, data, markerEnd }: EdgeProps<RoutedEdge>) {
+  const lit = useContext(Lit).edges.has(id);
   if (!data) return null;
   return (
     <>
-      <BaseEdge id={id} path={smoothPath(data.points)} markerEnd={markerEnd} style={style} />
+      <BaseEdge
+        id={id}
+        path={smoothPath(data.points)}
+        markerEnd={markerEnd}
+        style={
+          lit
+            ? {
+                stroke: 'var(--color-fd-primary)',
+                strokeWidth: 2,
+                strokeDasharray: 5,
+                animation: 'dashdraw 0.5s linear infinite',
+              }
+            : undefined
+        }
+      />
       {data.label && data.labelAt ? (
         <EdgeLabelRenderer>
           <div
@@ -167,8 +187,8 @@ function Routed({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
             style={{
               transform: `translate(-50%, -50%) translate(${data.labelAt.x}px, ${data.labelAt.y}px)`,
               background: 'var(--color-fd-background)',
-              borderColor: data.lit ? 'var(--color-fd-primary)' : 'var(--color-fd-border)',
-              color: data.lit ? 'var(--color-fd-foreground)' : 'var(--color-fd-muted-foreground)',
+              borderColor: lit ? 'var(--color-fd-primary)' : 'var(--color-fd-border)',
+              color: lit ? 'var(--color-fd-foreground)' : 'var(--color-fd-muted-foreground)',
             }}
           >
             {data.label}
@@ -204,8 +224,17 @@ export function Flow({
   const [hovered, setHovered] = useState<string | null>(null);
 
   const layout = useMemo(() => {
-    const graph = new Dagre.graphlib.Graph({ multigraph: true }).setDefaultEdgeLabel(() => ({}));
-    graph.setGraph({ rankdir: direction, nodesep: 28, edgesep: 16, ranksep: 40, marginx: 8, marginy: 8 });
+    const graph = new Dagre.graphlib.Graph({
+      multigraph: true,
+    }).setDefaultEdgeLabel(() => ({}));
+    graph.setGraph({
+      rankdir: direction,
+      nodesep: 28,
+      edgesep: 16,
+      ranksep: 40,
+      marginx: 8,
+      marginy: 8,
+    });
     for (const step of steps) {
       graph.setNode(step.id, { width: NODE_WIDTH, height: nodeHeight(step) });
     }
@@ -213,16 +242,30 @@ export function Flow({
       graph.setEdge(
         link.from,
         link.to,
-        link.label ? { label: link.label, width: labelWidth(link.label), height: 20, labelpos: 'c' } : {},
+        link.label
+          ? {
+              label: link.label,
+              width: labelWidth(link.label),
+              height: 20,
+              labelpos: 'c',
+            }
+          : {},
         String(index),
       );
     });
     Dagre.layout(graph);
     const routes = links.map((link, index) => {
-      const edge = graph.edge({ v: link.from, w: link.to, name: String(index) });
+      const edge = graph.edge({
+        v: link.from,
+        w: link.to,
+        name: String(index),
+      });
       return {
         points: (edge.points ?? []) as Point[],
-        labelAt: link.label && edge.x !== undefined && edge.y !== undefined ? { x: edge.x, y: edge.y } : undefined,
+        labelAt:
+          link.label && edge.x !== undefined && edge.y !== undefined
+            ? { x: edge.x, y: edge.y }
+            : undefined,
       };
     });
     const box = graph.graph();
@@ -232,43 +275,59 @@ export function Flow({
         return [step.id, { x: node.x - node.width / 2, y: node.y - node.height / 2 }];
       }),
     );
-    return { positions, routes, width: box.width ?? 400, height: box.height ?? 300 };
+    return {
+      positions,
+      routes,
+      width: box.width ?? 400,
+      height: box.height ?? 300,
+    };
   }, [steps, links, direction]);
 
-  const connected = useMemo(() => {
-    if (!hovered) return new Set<string>();
-    const ids = new Set([hovered]);
-    for (const link of links) {
-      if (link.from === hovered) ids.add(link.to);
-      if (link.to === hovered) ids.add(link.from);
+  const edgeId = (link: FlowLink, index: number) => `${link.from}-${link.to}-${index}`;
+
+  const lit = useMemo(() => {
+    const nodes = new Set<string>();
+    const edges = new Set<string>();
+    if (hovered) {
+      nodes.add(hovered);
+      links.forEach((link, index) => {
+        if (link.from !== hovered && link.to !== hovered) return;
+        nodes.add(link.from);
+        nodes.add(link.to);
+        edges.add(edgeId(link, index));
+      });
     }
-    return ids;
+    return { nodes, edges };
   }, [hovered, links]);
 
-  const nodes: StepNode[] = steps.map((step) => ({
-    id: step.id,
-    type: 'step',
-    position: layout.positions[step.id],
-    data: { ...step, active: connected.has(step.id) },
-    style: { width: NODE_WIDTH, height: nodeHeight(step) },
-    draggable: false,
-    targetPosition: direction === 'LR' ? Position.Left : Position.Top,
-    sourcePosition: direction === 'LR' ? Position.Right : Position.Bottom,
-  }));
+  // Built once per layout, never on hover. See Lit.
+  const nodes: StepNode[] = useMemo(
+    () =>
+      steps.map((step) => ({
+        id: step.id,
+        type: 'step',
+        position: layout.positions[step.id],
+        data: step,
+        style: { width: NODE_WIDTH, height: nodeHeight(step) },
+        draggable: false,
+        targetPosition: direction === 'LR' ? Position.Left : Position.Top,
+        sourcePosition: direction === 'LR' ? Position.Right : Position.Bottom,
+      })),
+    [steps, layout, direction],
+  );
 
-  const edges: RoutedEdge[] = links.map((link, index) => {
-    const lit = hovered !== null && (link.from === hovered || link.to === hovered);
-    return {
-      id: `${link.from}-${link.to}-${index}`,
-      source: link.from,
-      target: link.to,
-      type: 'routed',
-      animated: lit,
-      data: { ...layout.routes[index], label: link.label, lit },
-      markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
-      style: lit ? { stroke: 'var(--color-fd-primary)', strokeWidth: 2 } : undefined,
-    };
-  });
+  const edges: RoutedEdge[] = useMemo(
+    () =>
+      links.map((link, index) => ({
+        id: edgeId(link, index),
+        source: link.from,
+        target: link.to,
+        type: 'routed',
+        data: { ...layout.routes[index], label: link.label },
+        markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
+      })),
+    [links, layout],
+  );
 
   // Size the frame from its real width: full size when it fits, scaled down to
   // fit when a little too wide, and never below MIN_START_ZOOM. A drawing that
@@ -290,7 +349,10 @@ export function Flow({
 
   // Where the reader has dragged or zoomed to, kept only for the width it
   // happened at, so a resize starts again from the centred view.
-  const [moved, setMoved] = useState<{ width: number; viewport: Viewport } | null>(null);
+  const [moved, setMoved] = useState<{
+    width: number;
+    viewport: Viewport;
+  } | null>(null);
   const viewport: Viewport | null =
     width === null
       ? null
@@ -306,35 +368,44 @@ export function Flow({
         style={{ height }}
       >
         {viewport ? (
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            nodeTypes={nodeTypes}
-            edgeTypes={edgeTypes}
-            viewport={viewport}
-            onViewportChange={(next) => width !== null && setMoved({ width, viewport: next })}
-            fitViewOptions={{ padding: 0.08, maxZoom: 1 }}
-            minZoom={0.3}
-            maxZoom={1.6}
-            zoomOnScroll={false}
-            preventScrolling={false}
-            nodesConnectable={false}
-            proOptions={{ hideAttribution: true }}
-            onNodeMouseEnter={(_, node) => setHovered(node.id)}
-            onNodeMouseLeave={() => setHovered(null)}
-            aria-label={caption ?? 'Flowchart'}
-          >
-            <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--color-fd-border)" />
-            {width !== null && width >= 480 ? (
-              <Controls showInteractive={false} position="bottom-right" />
-            ) : null}
-          </ReactFlow>
+          <Lit.Provider value={lit}>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              viewport={viewport}
+              onViewportChange={(next) => width !== null && setMoved({ width, viewport: next })}
+              fitViewOptions={{ padding: 0.08, maxZoom: 1 }}
+              minZoom={0.3}
+              maxZoom={1.6}
+              zoomOnScroll={false}
+              preventScrolling={false}
+              nodesConnectable={false}
+              proOptions={{ hideAttribution: true }}
+              onNodeMouseEnter={(_, node) => setHovered(node.id)}
+              onNodeMouseLeave={() => setHovered(null)}
+              aria-label={caption ?? 'Flowchart'}
+            >
+              <Background
+                variant={BackgroundVariant.Dots}
+                gap={18}
+                size={1}
+                color="var(--color-fd-border)"
+              />
+              {width !== null && width >= 480 ? (
+                <Controls showInteractive={false} position="bottom-right" />
+              ) : null}
+            </ReactFlow>
+          </Lit.Provider>
         ) : null}
       </div>
       {caption ? (
         <figcaption className="mt-2 text-center text-xs text-fd-muted-foreground">
           {caption}{' '}
-          {overflows ? 'Drag sideways to see the rest.' : 'Drag to move around, use + and - to zoom.'}
+          {overflows
+            ? 'Drag sideways to see the rest.'
+            : 'Drag to move around, use + and - to zoom.'}
         </figcaption>
       ) : null}
     </figure>
