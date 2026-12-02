@@ -107,7 +107,7 @@ From Google we take only your name and email address.
 <Accordion title="For developers">
 
 - Sessions are a JWT in an `httpOnly` cookie named `Token`, valid for 30 days. Logout and password reset end every session of the account.
-- On start-up the web app checks the remembered sign-in with `GET /user/profile`; a rejected session is cleared.
+- On start-up the web app checks the remembered sign-in with `GET /user/profile` in the background, so public pages show at once; only sign-in-only pages wait for it. A rejected session is cleared.
 - Accounts are rows in `users` with `user_type` of `individual` or `organization`. Responses go through `userService.sanitize()` and only to the owner.
 
 | Piece | Where |

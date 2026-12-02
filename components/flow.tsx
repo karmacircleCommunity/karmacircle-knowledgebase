@@ -224,36 +224,58 @@ export function Flow({
   const [hovered, setHovered] = useState<string | null>(null);
 
   const layout = useMemo(() => {
-    const graph = new Dagre.graphlib.Graph({
-      multigraph: true,
-    }).setDefaultEdgeLabel(() => ({}));
-    graph.setGraph({
-      rankdir: direction,
-      nodesep: 28,
-      edgesep: 16,
-      ranksep: 40,
-      marginx: 8,
-      marginy: 8,
-    });
-    for (const step of steps) {
-      graph.setNode(step.id, { width: NODE_WIDTH, height: nodeHeight(step) });
-    }
-    links.forEach((link, index) => {
-      graph.setEdge(
-        link.from,
-        link.to,
-        link.label
-          ? {
-              label: link.label,
-              width: labelWidth(link.label),
-              height: 20,
-              labelpos: 'c',
-            }
-          : {},
-        String(index),
+    const run = (heights: Record<string, number>) => {
+      const graph = new Dagre.graphlib.Graph({
+        multigraph: true,
+      }).setDefaultEdgeLabel(() => ({}));
+      graph.setGraph({
+        rankdir: direction,
+        nodesep: 28,
+        edgesep: 16,
+        ranksep: 40,
+        marginx: 8,
+        marginy: 8,
+      });
+      for (const step of steps) {
+        graph.setNode(step.id, { width: NODE_WIDTH, height: heights[step.id] });
+      }
+      links.forEach((link, index) => {
+        graph.setEdge(
+          link.from,
+          link.to,
+          link.label
+            ? {
+                label: link.label,
+                width: labelWidth(link.label),
+                height: 20,
+                labelpos: 'c',
+              }
+            : {},
+          String(index),
+        );
+      });
+      Dagre.layout(graph);
+      return graph;
+    };
+
+    const heights = Object.fromEntries(steps.map((step) => [step.id, nodeHeight(step)]));
+    let graph = run(heights);
+    // Boxes side by side in one row get the height of the tallest, so their
+    // tops and bottoms line up. Only top-to-bottom diagrams have rows.
+    if (direction === 'TB') {
+      const tallest = new Map<number, number>();
+      for (const step of steps) {
+        const row = Math.round(graph.node(step.id).y);
+        tallest.set(row, Math.max(tallest.get(row) ?? 0, heights[step.id]));
+      }
+      const even = Object.fromEntries(
+        steps.map((step) => [step.id, tallest.get(Math.round(graph.node(step.id).y))!]),
       );
-    });
-    Dagre.layout(graph);
+      if (steps.some((step) => even[step.id] !== heights[step.id])) {
+        Object.assign(heights, even);
+        graph = run(heights);
+      }
+    }
     const routes = links.map((link, index) => {
       const edge = graph.edge({
         v: link.from,
@@ -277,6 +299,7 @@ export function Flow({
     );
     return {
       positions,
+      heights,
       routes,
       width: box.width ?? 400,
       height: box.height ?? 300,
@@ -308,7 +331,7 @@ export function Flow({
         type: 'step',
         position: layout.positions[step.id],
         data: step,
-        style: { width: NODE_WIDTH, height: nodeHeight(step) },
+        style: { width: NODE_WIDTH, height: layout.heights[step.id] },
         draggable: false,
         targetPosition: direction === 'LR' ? Position.Left : Position.Top,
         sourcePosition: direction === 'LR' ? Position.Right : Position.Bottom,
