@@ -1,5 +1,5 @@
 {
   "title": "Events",
   "icon": "CalendarDays",
-  "pages": ["index", "create-and-publish", "find-and-join", "manage-an-event", "emails"]
+  "pages": ["create-and-publish", "find-and-join", "manage-an-event", "emails"]
 }

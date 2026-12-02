@@ -1,5 +1,5 @@
 {
   "title": "Web app",
   "icon": "LayoutTemplate",
-  "pages": ["index", "look-and-feel"]
+  "pages": ["look-and-feel"]
 }

@@ -1,5 +1,5 @@
 {
   "title": "Organizations",
   "icon": "Building",
-  "pages": ["index", "setup-and-profile", "dashboard-and-followers"]
+  "pages": ["setup-and-profile", "dashboard-and-followers"]
 }

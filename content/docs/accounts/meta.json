@@ -1,5 +1,5 @@
 {
   "title": "Accounts",
   "icon": "UserRound",
-  "pages": ["index", "sign-in", "password-and-profile"]
+  "pages": ["sign-in", "password-and-profile"]
 }

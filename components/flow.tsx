@@ -4,14 +4,18 @@ import Dagre from '@dagrejs/dagre';
 import {
   Background,
   BackgroundVariant,
+  BaseEdge,
   Controls,
+  EdgeLabelRenderer,
   Handle,
   MarkerType,
   Position,
   ReactFlow,
   type Edge,
+  type EdgeProps,
   type Node,
   type NodeProps,
+  type Viewport,
 } from '@xyflow/react';
 import {
   Building2,
@@ -27,7 +31,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 /** What a box stands for. It picks the icon and the tint. */
 export type FlowKind =
@@ -72,6 +76,10 @@ const kinds: Record<FlowKind, { icon: LucideIcon; tint: string }> = {
 };
 
 const NODE_WIDTH = 200;
+/** Space between the drawing and the frame. */
+const PAD = 20;
+/** Never start smaller than this, so the text stays readable on phones. */
+const MIN_START_ZOOM = 0.8;
 
 // Rough height of a box, so the layout leaves room for wrapped text.
 function nodeHeight(step: FlowStep) {
@@ -85,7 +93,7 @@ function StepBox({ data, targetPosition, sourcePosition }: NodeProps<StepNode>) 
   const { icon: Icon, tint } = kinds[data.kind ?? 'system'];
   const body = (
     <div
-      className="flex h-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left shadow-sm transition-shadow"
+      className="flex size-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left shadow-sm transition-shadow"
       style={{
         width: NODE_WIDTH,
         background: 'var(--color-fd-card)',
@@ -128,8 +136,56 @@ function StepBox({ data, targetPosition, sourcePosition }: NodeProps<StepNode>) 
 
 const nodeTypes = { step: StepBox };
 
+type Point = { x: number; y: number };
+type RoutedEdge = Edge<{ points: Point[]; label?: string; labelAt?: Point; lit: boolean }, 'routed'>;
+
+// A line through the points dagre routed, with softened corners.
+function smoothPath(points: Point[]) {
+  if (points.length < 2) return '';
+  let path = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const mid = { x: (points[i].x + points[i + 1].x) / 2, y: (points[i].y + points[i + 1].y) / 2 };
+    path += ` Q ${points[i].x} ${points[i].y} ${mid.x} ${mid.y}`;
+  }
+  const last = points[points.length - 1];
+  return `${path} L ${last.x} ${last.y}`;
+}
+
 /**
- * An interactive flowchart: boxes are laid out automatically, can be dragged,
+ * Draws a link along the route dagre worked out. Dagre also keeps a free spot
+ * for each label, so labels never sit on top of each other or on a box.
+ */
+function Routed({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
+  if (!data) return null;
+  return (
+    <>
+      <BaseEdge id={id} path={smoothPath(data.points)} markerEnd={markerEnd} style={style} />
+      {data.label && data.labelAt ? (
+        <EdgeLabelRenderer>
+          <div
+            className="nodrag nopan pointer-events-none absolute rounded-md border px-1.5 py-px text-[11px] leading-4 whitespace-nowrap"
+            style={{
+              transform: `translate(-50%, -50%) translate(${data.labelAt.x}px, ${data.labelAt.y}px)`,
+              background: 'var(--color-fd-background)',
+              borderColor: data.lit ? 'var(--color-fd-primary)' : 'var(--color-fd-border)',
+              color: data.lit ? 'var(--color-fd-foreground)' : 'var(--color-fd-muted-foreground)',
+            }}
+          >
+            {data.label}
+          </div>
+        </EdgeLabelRenderer>
+      ) : null}
+    </>
+  );
+}
+
+const edgeTypes = { routed: Routed };
+
+// Rough width of a label at 11px, plus its padding.
+const labelWidth = (label: string) => Math.ceil(label.length * 6.4) + 16;
+
+/**
+ * An interactive flowchart: boxes and labels are laid out automatically, the view can be dragged,
  * and light up with their connections on hover. Write it in MDX as
  * <Flow steps={[...]} links={[...]} />.
  */
@@ -148,13 +204,27 @@ export function Flow({
   const [hovered, setHovered] = useState<string | null>(null);
 
   const layout = useMemo(() => {
-    const graph = new Dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
-    graph.setGraph({ rankdir: direction, nodesep: 28, ranksep: 46, marginx: 8, marginy: 8 });
+    const graph = new Dagre.graphlib.Graph({ multigraph: true }).setDefaultEdgeLabel(() => ({}));
+    graph.setGraph({ rankdir: direction, nodesep: 28, edgesep: 16, ranksep: 40, marginx: 8, marginy: 8 });
     for (const step of steps) {
       graph.setNode(step.id, { width: NODE_WIDTH, height: nodeHeight(step) });
     }
-    for (const link of links) graph.setEdge(link.from, link.to);
+    links.forEach((link, index) => {
+      graph.setEdge(
+        link.from,
+        link.to,
+        link.label ? { label: link.label, width: labelWidth(link.label), height: 20, labelpos: 'c' } : {},
+        String(index),
+      );
+    });
     Dagre.layout(graph);
+    const routes = links.map((link, index) => {
+      const edge = graph.edge({ v: link.from, w: link.to, name: String(index) });
+      return {
+        points: (edge.points ?? []) as Point[],
+        labelAt: link.label && edge.x !== undefined && edge.y !== undefined ? { x: edge.x, y: edge.y } : undefined,
+      };
+    });
     const box = graph.graph();
     const positions = Object.fromEntries(
       steps.map((step) => {
@@ -162,7 +232,7 @@ export function Flow({
         return [step.id, { x: node.x - node.width / 2, y: node.y - node.height / 2 }];
       }),
     );
-    return { positions, width: box.width ?? 400, height: box.height ?? 300 };
+    return { positions, routes, width: box.width ?? 400, height: box.height ?? 300 };
   }, [steps, links, direction]);
 
   const connected = useMemo(() => {
@@ -180,58 +250,91 @@ export function Flow({
     type: 'step',
     position: layout.positions[step.id],
     data: { ...step, active: connected.has(step.id) },
+    style: { width: NODE_WIDTH, height: nodeHeight(step) },
+    draggable: false,
     targetPosition: direction === 'LR' ? Position.Left : Position.Top,
     sourcePosition: direction === 'LR' ? Position.Right : Position.Bottom,
   }));
 
-  const edges: Edge[] = links.map((link, index) => {
+  const edges: RoutedEdge[] = links.map((link, index) => {
     const lit = hovered !== null && (link.from === hovered || link.to === hovered);
     return {
       id: `${link.from}-${link.to}-${index}`,
       source: link.from,
       target: link.to,
-      label: link.label,
+      type: 'routed',
       animated: lit,
-      type: 'smoothstep',
+      data: { ...layout.routes[index], label: link.label, lit },
       markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
       style: lit ? { stroke: 'var(--color-fd-primary)', strokeWidth: 2 } : undefined,
-      labelStyle: { fontSize: 11, fill: 'var(--color-fd-muted-foreground)' },
-      labelBgStyle: { fill: 'var(--color-fd-background)' },
     };
   });
 
-  // Tall enough to show the whole drawing at full size, within reason.
-  const height = Math.min(Math.max(layout.height + 48, 200), 620);
+  // Size the frame from its real width: full size when it fits, scaled down to
+  // fit when a little too wide, and never below MIN_START_ZOOM. A drawing that
+  // is still too wide opens centred and can be dragged sideways.
+  const frame = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const fitZoom = width ? Math.min(1, (width - PAD * 2) / layout.width) : 1;
+  const zoom = Math.max(fitZoom, MIN_START_ZOOM);
+  const overflows = fitZoom < MIN_START_ZOOM;
+  const height = Math.round(layout.height * zoom + PAD * 2);
+
+  // Where the reader has dragged or zoomed to, kept only for the width it
+  // happened at, so a resize starts again from the centred view.
+  const [moved, setMoved] = useState<{ width: number; viewport: Viewport } | null>(null);
+  const viewport: Viewport | null =
+    width === null
+      ? null
+      : moved?.width === width
+        ? moved.viewport
+        : { x: (width - layout.width * zoom) / 2, y: PAD, zoom };
 
   return (
     <figure className="not-prose my-6">
       <div
+        ref={frame}
         className="overflow-hidden rounded-2xl border bg-fd-background"
         style={{ height }}
       >
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          fitView
-          fitViewOptions={{ padding: 0.08, maxZoom: 1 }}
-          minZoom={0.3}
-          maxZoom={1.6}
-          zoomOnScroll={false}
-          preventScrolling={false}
-          nodesConnectable={false}
-          proOptions={{ hideAttribution: true }}
-          onNodeMouseEnter={(_, node) => setHovered(node.id)}
-          onNodeMouseLeave={() => setHovered(null)}
-          aria-label={caption ?? 'Flowchart'}
-        >
-          <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--color-fd-border)" />
-          <Controls showInteractive={false} position="bottom-right" />
-        </ReactFlow>
+        {viewport ? (
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            viewport={viewport}
+            onViewportChange={(next) => width !== null && setMoved({ width, viewport: next })}
+            fitViewOptions={{ padding: 0.08, maxZoom: 1 }}
+            minZoom={0.3}
+            maxZoom={1.6}
+            zoomOnScroll={false}
+            preventScrolling={false}
+            nodesConnectable={false}
+            proOptions={{ hideAttribution: true }}
+            onNodeMouseEnter={(_, node) => setHovered(node.id)}
+            onNodeMouseLeave={() => setHovered(null)}
+            aria-label={caption ?? 'Flowchart'}
+          >
+            <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--color-fd-border)" />
+            {width !== null && width >= 480 ? (
+              <Controls showInteractive={false} position="bottom-right" />
+            ) : null}
+          </ReactFlow>
+        ) : null}
       </div>
       {caption ? (
         <figcaption className="mt-2 text-center text-xs text-fd-muted-foreground">
-          {caption} Drag to move around, use + and - to zoom.
+          {caption}{' '}
+          {overflows ? 'Drag sideways to see the rest.' : 'Drag to move around, use + and - to zoom.'}
         </figcaption>
       ) : null}
     </figure>

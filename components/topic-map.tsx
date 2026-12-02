@@ -37,12 +37,12 @@ const icons: Record<string, LucideIcon> = {
   platform: Server,
 };
 
-function TopicCard({ topic }: { topic: Topic }) {
+function TopicCard({ topic, className }: { topic: Topic; className: string }) {
   const Icon = icons[topic.slug] ?? BookOpen;
   return (
     <Link
       href={`/docs/${topic.slug}`}
-      className="group flex w-[290px] max-w-full items-center gap-3 rounded-xl border bg-fd-card px-3.5 py-3 no-underline transition-colors hover:border-fd-primary"
+      className={`group flex ${className} items-center gap-3 rounded-xl border bg-fd-card px-3.5 py-3 no-underline transition-colors hover:border-fd-primary`}
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-fd-accent text-fd-primary">
         <Icon className="size-[18px]" aria-hidden />
@@ -54,7 +54,7 @@ function TopicCard({ topic }: { topic: Topic }) {
             {topic.pages}
           </span>
         </span>
-        <span className="block truncate text-xs text-fd-muted-foreground">{topic.description}</span>
+        <span className="line-clamp-2 text-xs leading-[17px] text-fd-muted-foreground">{topic.description}</span>
       </span>
       <ChevronRight
         className="size-4 shrink-0 text-fd-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-fd-primary"
@@ -71,7 +71,9 @@ function TopicBox({ data }: NodeProps<TopicNode>) {
   return (
     <>
       <Handle type="target" position={Position.Left} className="!opacity-0" />
-      <TopicCard topic={data.topic} />
+      <div style={{ width: CARD_WIDTH }}>
+        <TopicCard topic={data.topic} className="w-full" />
+      </div>
     </>
   );
 }
@@ -99,7 +101,9 @@ function RootBox({ data }: NodeProps<RootNode>) {
 }
 
 const nodeTypes = { topic: TopicBox, root: RootBox };
-const ROW = 82;
+const ROW = 80;
+const CARD_WIDTH = 380;
+const CARD_X = 340;
 
 /**
  * The home page map: KarmaCircle in the middle, one branch per area.
@@ -121,7 +125,7 @@ export function TopicMap({ topics }: { topics: Topic[] }) {
       (topic, index): TopicNode => ({
         id: topic.slug,
         type: 'topic',
-        position: { x: 360, y: index * ROW },
+        position: { x: CARD_X, y: index * ROW },
         data: { topic },
         draggable: false,
       }),
@@ -138,7 +142,7 @@ export function TopicMap({ topics }: { topics: Topic[] }) {
 
   return (
     <>
-      <div className="hidden md:block" style={{ height: height + 24 }}>
+      <div className="hidden md:block" style={{ height: height + 8, maxWidth: CARD_X + CARD_WIDTH + 8 }}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -158,7 +162,7 @@ export function TopicMap({ topics }: { topics: Topic[] }) {
       </div>
       <div className="grid gap-3 md:hidden">
         {topics.map((topic) => (
-          <TopicCard key={topic.slug} topic={topic} />
+          <TopicCard key={topic.slug} topic={topic} className="w-full" />
         ))}
       </div>
     </>

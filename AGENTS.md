@@ -9,7 +9,7 @@ When a page and the code disagree, the code wins and the page must be fixed.
 
 - Next.js with Fumadocs. Pages are MDX in `content/docs/<area>/`, and each folder's `meta.json` sets its title, icon and page order.
 - Superseded, 2026-12-02: the first version used Astro with Starlight and Mermaid diagrams. Tamal found it too technical and too dark, so it was rebuilt on Fumadocs with short plain-language pages and React Flow diagrams.
-- Diagrams use the `<Flow>` component (`components/flow.tsx`): give it `steps` (`id`, `label`, optional `note`, `kind`, `href`) and `links` (`from`, `to`, optional `label`). It lays the boxes out itself, top to bottom by default, which fits phones best. Keep a diagram to about eight boxes.
+- Diagrams use the `<Flow>` component (`components/flow.tsx`): give it `steps` (`id`, `label`, optional `note`, `kind`, `href`) and `links` (`from`, `to`, optional `label`). It lays out the boxes, lines and line labels itself, giving each label its own space, top to bottom by default, which fits phones best. Keep labels to two or three words. Keep a diagram to about eight boxes.
 - `kind` picks the icon and tint: `person`, `org`, `event`, `money`, `email`, `system`, `data`, `time`, `done`, `web`.
 - Fumadocs components available in every page: `Steps`/`Step`, `Accordions`/`Accordion`, `Cards`/`Card`, `Callout`, `Tabs`.
 - AI copies: `/llms.txt`, `/llms-full.txt`, and `<page>.md` for any page (`app/llms*`).
