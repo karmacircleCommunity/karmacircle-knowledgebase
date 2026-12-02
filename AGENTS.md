@@ -25,6 +25,20 @@ When a page and the code disagree, the code wins and the page must be fixed.
 - Describe what the code does today. Do not describe plans as if they were built.
 - Link source files to GitHub as `https://github.com/karmacircleCommunity/KarmaCircle/blob/main/<path>`. Link files, not line numbers, because line numbers drift.
 
+## Every module states its data
+
+Tamal's rule, 2026-12-02: the index page of every area (Accounts, Organizations, Events, Payments, Web app, Platform) has a "Your data" section with four parts, in this order:
+
+1. **What we collect**: a table of every piece of data the code stores, in plain words, with when it is collected and whether it is required.
+2. **Why**: what each piece is for.
+   If a piece has no purpose, it should be removed from the code, not documented.
+3. **What we do with it**: who can see it, which outside service receives it, and how long it is kept.
+4. **How it moves**: one `<Flow>` from the person to the database to whoever sees it.
+
+`platform/your-data.mdx` collects every outside service and every retention rule in one place.
+When a change adds, removes or starts sharing a piece of data, update the area's "Your data" section and that page in the same change.
+Check the tables against the `*.model.ts` files, not against older pages.
+
 ## What must never appear here
 
 This site and its repository are public.
@@ -64,6 +78,28 @@ One or two sentences: what this is, in plain words.
 ## Good to know
 
 - The rules and limits a reader needs, in plain words.
+
+## Your data
+
+(Area index pages only.)
+
+### What we collect
+
+| Data | When | Required |
+| --- | --- | --- |
+| Something | At sign-up | Yes |
+
+### Why
+
+- **Something**: what it is used for.
+
+### What we do with it
+
+- Who can see it, which outside service gets it, how long it is kept.
+
+### How it moves
+
+<Flow caption="..." steps={[...]} links={[...]} />
 
 <Accordions>
 <Accordion title="For developers">

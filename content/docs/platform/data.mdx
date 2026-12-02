@@ -34,18 +34,21 @@ Here is what it keeps, in plain words.
 
 ## What each table holds
 
-| Table | Holds |
-| --- | --- |
-| `users` | every login, personal and organization |
-| `organizations` | each organization's profile |
-| `organization_follows` | who follows which organization |
-| `organization_analytics_events`, `organization_view_daily` | profile views, raw and added up per day |
-| `events` | events, including drafts and cancelled ones |
-| `event_registrations` | one row per person per event |
-| `event_invites` | email invitations to events |
-| `payment_orders` | support payments |
-| `jobs` | the background queue |
-| `rate_limits` | counters that stop too many requests |
+| Table | Holds | Kept for |
+| --- | --- | --- |
+| `users` | every login, personal and organization | as long as the account exists |
+| `organizations` | each organization's profile | as long as it exists |
+| `organization_follows` | who follows which organization | until unfollowed |
+| `organization_analytics_events` | single profile visits, with no visitor details | one year |
+| `organization_view_daily` | profile visits added up per day | for good |
+| `events` | events, including drafts and cancelled ones | for good; drafts until deleted |
+| `event_registrations` | one row per person per event | for good; deleted if the person leaves before the start |
+| `event_invites` | email invitations to events | until taken back |
+| `payment_orders` | support payments | for good |
+| `jobs` | the background queue, including emails waiting to go out | 7 days after done, 30 days if failed |
+| `rate_limits` | counters that stop too many requests | until the time window ends |
+
+Who sees each piece, and which outside services receive it: [Your data, in one place](/docs/platform/your-data).
 
 ## Good to know
 

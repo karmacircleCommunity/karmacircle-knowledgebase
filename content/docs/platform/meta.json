@@ -1,5 +1,5 @@
 {
   "title": "Platform",
   "icon": "Server",
-  "pages": ["background-jobs", "data", "deploy-and-run"]
+  "pages": ["your-data", "data", "background-jobs", "deploy-and-run"]
 }

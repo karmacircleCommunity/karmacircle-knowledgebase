@@ -47,6 +47,60 @@ No account is needed.
 - Its page shows two figures: "Raised via KarmaCircle" (checked payments) and "Funds raised (stated)" (typed in by the organization).
 - The organization sees recent supporters on its dashboard. Anyone who gave no name shows as "Anonymous supporter".
 
+## Your data
+
+### What we collect
+
+| Data | When | Required |
+| --- | --- | --- |
+| Which organization you support | You open the Support window | Yes |
+| Amount and currency (rupees) | You choose an amount | Yes |
+| A name to show the organization | You type one | No |
+| Razorpay's order and payment references | Razorpay creates them | Automatic |
+| Whether the payment was confirmed | KarmaCircle checks it | Automatic |
+| Date and time | Automatically | Automatic |
+
+KarmaCircle never sees your card, UPI or bank details.
+You type those into Razorpay's own window, and Razorpay keeps them under its own rules.
+You do not need an account, and no account is linked to the payment.
+
+### Why
+
+- **Organization and amount** are the payment itself.
+- **The name** lets the organization thank you.
+  Leave it empty to stay anonymous.
+- **Razorpay's references and the confirmation** prove the payment really happened, so only real payments are counted, and never twice.
+
+### What we do with it
+
+- **The organization** sees your name, or "Anonymous supporter", with the amount on its dashboard.
+- **The public** sees only the organization's total "Raised via KarmaCircle", never who paid.
+- **Razorpay** receives the amount, and your name if you gave one, to run the payment.
+- **Kept** for good, as a record of money received.
+  A payment record cannot be deleted while the organization exists.
+
+### How it moves
+
+<Flow
+  caption="Who learns what during a payment."
+  steps={[
+    { id: 'you', label: 'You', note: 'Amount, optional name', kind: 'person' },
+    { id: 'api', label: 'API', note: 'Creates the order', kind: 'system' },
+    { id: 'rzp', label: 'Razorpay', note: 'Your card or UPI details stay here', kind: 'money' },
+    { id: 'db', label: 'Database', note: 'Order, then confirmed', kind: 'data' },
+    { id: 'dash', label: 'Organization dashboard', note: 'Name or Anonymous, amount', kind: 'org' },
+    { id: 'public', label: 'Public profile', note: 'Total only', kind: 'web' },
+  ]}
+  links={[
+    { from: 'you', to: 'api' },
+    { from: 'api', to: 'rzp', label: 'amount' },
+    { from: 'rzp', to: 'api', label: 'proof of payment' },
+    { from: 'api', to: 'db', label: 'saves, then confirms' },
+    { from: 'db', to: 'dash' },
+    { from: 'db', to: 'public' },
+  ]}
+/>
+
 <Accordions>
 <Accordion title="For developers">
 

@@ -61,6 +61,57 @@ KarmaCircle is three small programs that share one database.
 - Images go straight from the browser to storage, never through the API.
 - Development and production each have their own database.
 
+## Your data
+
+Each area lists its own data.
+The platform itself only adds the records it needs to stay safe and working.
+Everything in one place: [Your data, in one place](/docs/platform/your-data).
+
+### What we collect
+
+| Data | When | Kept for |
+| --- | --- | --- |
+| Request logs: time, address asked for, result, network address | Every request to the API | Vercel's standard log period |
+| Request counters, by network address or account email | Sign-in and other limited actions | Until the time window ends, minutes to an hour |
+| Background jobs, including the contents of emails waiting to go out | When a change needs an email or a total | 7 days after done, 30 days if it failed |
+| Error reports: what broke and where, never the request contents | When something crashes, if switched on | Sentry's standard period |
+
+Sign-in cookies and passwords are removed from the logs before they are written.
+
+### Why
+
+- **Request logs** help find out what went wrong when someone reports a problem.
+- **Request counters** stop people from guessing passwords or flooding the site.
+- **Background jobs** make sure an email is sent even if a service is briefly down.
+- **Error reports** tell the team about crashes straight away.
+
+### What we do with it
+
+- Only the KarmaCircle team can read logs, jobs and error reports.
+- Nothing here is sold or shared for advertising.
+- The outside services that host or receive data are listed in [Your data, in one place](/docs/platform/your-data).
+
+### How it moves
+
+<Flow
+  caption="The safety records the platform keeps along the way."
+  steps={[
+    { id: 'req', label: 'A request arrives', kind: 'person' },
+    { id: 'limit', label: 'Request counter', note: 'Deleted when the window ends', kind: 'time' },
+    { id: 'log', label: 'Request log', note: 'Cookies and passwords removed', kind: 'data' },
+    { id: 'api', label: 'API does the work', kind: 'system' },
+    { id: 'jobs', label: 'Job queue', note: 'Deleted after 7 or 30 days', kind: 'data' },
+    { id: 'errors', label: 'Error report', note: 'Only if it crashes', kind: 'time' },
+  ]}
+  links={[
+    { from: 'req', to: 'limit' },
+    { from: 'req', to: 'log' },
+    { from: 'limit', to: 'api', label: 'allowed' },
+    { from: 'api', to: 'jobs', label: 'emails' },
+    { from: 'api', to: 'errors', label: 'crash' },
+  ]}
+/>
+
 <Accordions>
 <Accordion title="For developers">
 

@@ -1,0 +1,79 @@
+---
+title: Your data, in one place
+description: Every outside service that holds or receives KarmaCircle data, and how long each kind of data is kept.
+---
+
+This page sums up the "Your data" sections of every area.
+Each area explains its own data in full: [Accounts](/docs/accounts#your-data), [Organizations](/docs/organizations#your-data), [Events](/docs/events#your-data), [Payments](/docs/payments#your-data), [Web app](/docs/web-app#your-data) and [Platform](/docs/platform#your-data).
+
+## The short version
+
+- KarmaCircle collects what it needs to run accounts, organizations, events and support payments, and nothing for advertising.
+- Personal details are never shown publicly.
+  Organizers see the name and email of people who join their events.
+- Card, UPI and bank details never reach KarmaCircle.
+- Nothing is sold or shared with advertisers.
+
+## Who holds or receives data
+
+<Flow
+  caption="KarmaCircle and the outside services it uses."
+  steps={[
+    { id: 'you', label: 'You', kind: 'person' },
+    { id: 'vercel', label: 'Vercel', note: 'Website, API, images, visit stats', kind: 'web' },
+    { id: 'neon', label: 'Neon', note: 'The database', kind: 'data' },
+    { id: 'render', label: 'Render', note: 'Runs the worker', kind: 'system' },
+    { id: 'resend', label: 'Resend', note: 'Delivers emails', kind: 'email' },
+    { id: 'rzp', label: 'Razorpay', note: 'Takes payments', kind: 'money' },
+    { id: 'google', label: 'Google', note: 'Only if you sign in with it', kind: 'person' },
+    { id: 'sentry', label: 'Sentry', note: 'Error reports, if switched on', kind: 'time' },
+  ]}
+  links={[
+    { from: 'you', to: 'vercel' },
+    { from: 'you', to: 'rzp', label: 'payment' },
+    { from: 'google', to: 'vercel', label: 'name and email' },
+    { from: 'vercel', to: 'neon' },
+    { from: 'neon', to: 'render' },
+    { from: 'render', to: 'resend', label: 'emails' },
+    { from: 'vercel', to: 'sentry', label: 'crashes' },
+  ]}
+/>
+
+| Service | What it does | What it receives |
+| --- | --- | --- |
+| **Vercel** | Hosts the website and the API, stores event cover images, counts page visits and load speed | Every request, request logs, uploaded images, anonymous visit and speed numbers |
+| **Neon** | Hosts the database | Everything KarmaCircle stores |
+| **Render** | Runs the worker that sends emails | Jobs from the database, including email contents |
+| **Resend** | Delivers emails | Each recipient's email address and the email's contents |
+| **Razorpay** | Takes support payments | The amount, the name you chose to give, and the card, UPI or bank details you enter in its window |
+| **Google** | Optional sign-in | Nothing from KarmaCircle; it sends back your name and email |
+| **Sentry** | Error reports, when switched on | What broke and where, without names, emails or what you typed |
+
+## How long data is kept
+
+| Data | Kept for |
+| --- | --- |
+| Your account | As long as the account exists. Deleting an account is not built yet. |
+| A password-reset link | One hour, or until used |
+| An organization and its profile | As long as it exists |
+| A follow | Until you unfollow |
+| Organization profile visits | One year. The daily totals made from them are kept. |
+| Published and cancelled events, and their guest lists | For good |
+| Draft events | Until the organization deletes them |
+| Your registration for an event | Until you leave before it starts. A "declined" record is kept. |
+| An invitation | Until the organizer takes it back |
+| A support payment | For good, as a record of money received |
+| An email waiting in the queue | 7 days after it is sent, 30 days if it failed |
+| Request counters | Until their time window ends, up to an hour |
+| Request logs, visit stats, error reports | The standard period of Vercel or Sentry |
+| The sign-in cookie | 30 days, or until you log out |
+
+<Accordions>
+<Accordion title="For developers">
+
+- Retention rules in code: `ANALYTICS_RETENTION_MS` and the periodic purge in [`organization.service.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/organizations/organization.service.ts), the job clean-up in [`queue.go`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/worker/queue.go), and expired rows in `rate_limits`.
+- What each table stores: [The data](/docs/platform/data) and each module's `*.model.ts`.
+- Keep this page and every area's "Your data" section in step with the code (see `AGENTS.md`).
+
+</Accordion>
+</Accordions>

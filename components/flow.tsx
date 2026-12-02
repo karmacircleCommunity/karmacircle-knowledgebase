@@ -75,7 +75,7 @@ const MIN_START_ZOOM = 0.8;
 // Rough height of a box, so the layout leaves room for wrapped text.
 function nodeHeight(step: FlowStep) {
   const lines = (text: string, perLine: number) => Math.max(1, Math.ceil(text.length / perLine));
-  return 34 + lines(step.label, 20) * 20 + (step.note ? lines(step.note, 28) * 17 : 0);
+  return 34 + lines(step.label, 17) * 20 + (step.note ? lines(step.note, 26) * 17 : 0);
 }
 
 /**

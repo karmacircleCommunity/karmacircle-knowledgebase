@@ -54,6 +54,57 @@ Most pages are open to everyone; the ones for running things need an account.
 - Lists load more as you scroll, with grey placeholders while they load.
 - If something fails, the page says so in plain words and offers to try again.
 
+## Your data
+
+### What we collect
+
+What the website keeps in your browser, and what it measures:
+
+| Data | Where | Kept for |
+| --- | --- | --- |
+| Sign-in cookie | Browser cookie that page scripts cannot read | 30 days, or until you log out |
+| A "Google sign-in in progress" marker | Browser cookie | Only during a Google sign-in |
+| Your account details, so pages know you are signed in | Browser storage | Until you log out |
+| The page to return to after signing in | Browser tab storage | Until the tab closes |
+| Page visits: which page, the referring site, browser, device type and country | Vercel Web Analytics | Vercel's standard period |
+| How fast pages load | Vercel Speed Insights | Vercel's standard period |
+| Error reports, when switched on | Sentry | Sentry's standard period |
+
+There are no advertising cookies and no tracking across other websites.
+Vercel Web Analytics uses no cookies and does not record who you are.
+Error reports contain what broke, not your name, email or what you typed.
+
+### Why
+
+- **The sign-in cookie** keeps you signed in between pages.
+- **Saved account details** let the site show your name and the right buttons straight away.
+- **The return page** brings you back to where you were after signing in.
+- **Page visits and load speed** show which pages people use and which ones are slow.
+- **Error reports** let the team fix crashes they would otherwise never hear about.
+
+### What we do with it
+
+- Logging out clears the cookie and the saved account details.
+- Page-visit and speed numbers are only seen as totals in Vercel's dashboard.
+- Error reports are only seen by the KarmaCircle team in Sentry.
+
+### How it moves
+
+<Flow
+  caption="What leaves your browser, and where it goes."
+  steps={[
+    { id: 'browser', label: 'Your browser', note: 'Cookie and saved sign-in', kind: 'person' },
+    { id: 'api', label: 'KarmaCircle API', note: 'Every request, with the cookie', kind: 'system' },
+    { id: 'vercel', label: 'Vercel Analytics', note: 'Anonymous visits and speed', kind: 'data' },
+    { id: 'sentry', label: 'Sentry', note: 'Crash reports, if switched on', kind: 'data' },
+  ]}
+  links={[
+    { from: 'browser', to: 'api', label: 'asks for data' },
+    { from: 'browser', to: 'vercel', label: 'page visit' },
+    { from: 'browser', to: 'sentry', label: 'error' },
+  ]}
+/>
+
 <Accordions>
 <Accordion title="For developers">
 

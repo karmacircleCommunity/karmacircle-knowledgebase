@@ -50,6 +50,72 @@ It hosts events, gains followers and can accept support payments.
 - **Private details stay private.** The phone number, the owner's email and the member list are never shown publicly.
 - **Verified** organizations get a tick. Only KarmaCircle can set it.
 
+## Your data
+
+### What we collect
+
+| Data | Who gives it | Shown publicly |
+| --- | --- | --- |
+| Name, type, causes, description, team size | The organization, at setup | Yes |
+| City, state, address and a map | The organization | Yes |
+| Website, contact email, social links | The organization | Yes |
+| Logo, cover photo and gallery | The organization | Yes |
+| Team: name, title, photo and short bio of each leader | The organization | Yes |
+| Funds raised (stated) and a funds goal | The organization, optional | Yes |
+| Whether the Support button is on | The organization | Yes |
+| Contact phone | The organization, optional | No |
+| Owner's email, and the members' emails and roles | Sign-up | No |
+| Who follows the organization (their account) | People who press Follow | Only the count |
+| Profile visits: which organization, and when | Counted automatically | No |
+| Verified tick, status, follower count, page address | KarmaCircle | Yes |
+
+A profile visit records nothing about the visitor: no name, account or address.
+
+### Why
+
+- **Profile details** tell people what the organization does and how to reach it.
+- **The owner's and members' emails** decide who can manage the organization.
+- **Follows** let people keep up with organizations, and show the organization how many people care.
+- **Profile visits** give the organization a views chart on its dashboard.
+- **Funds and the Support switch** decide whether people can pay it online.
+  See [Payments](/docs/payments#your-data).
+
+### What we do with it
+
+- **Anyone** sees the public details in the table above.
+- **The owner** also sees the phone, the members, the latest followers' names and the views chart.
+- **Followers' emails** are never shown to the organization: it sees their names only.
+- **Kept** for as long as the organization exists.
+  A follow is deleted when the person unfollows.
+- **Profile visits** are deleted after one year.
+  The daily totals made from them are kept.
+- Everything is kept in the database.
+  Pictures are kept as links to the image files.
+
+### How it moves
+
+<Flow
+  caption="From the setup form to the public page and the owner's dashboard."
+  steps={[
+    { id: 'owner', label: 'Organization owner', note: 'Setup and profile editor', kind: 'org' },
+    { id: 'api', label: 'API', note: 'Checks every field', kind: 'system' },
+    { id: 'db', label: 'Database', kind: 'data' },
+    { id: 'public', label: 'Public profile', note: 'Public fields only', kind: 'web' },
+    { id: 'visitor', label: 'Visitor', note: 'Views, follows', kind: 'person' },
+    { id: 'worker', label: 'Worker', note: 'Adds up visits per day', kind: 'system' },
+    { id: 'dash', label: 'Owner dashboard', note: 'Private fields, followers, views', kind: 'org' },
+  ]}
+  links={[
+    { from: 'owner', to: 'api' },
+    { from: 'api', to: 'db', label: 'saves' },
+    { from: 'db', to: 'public' },
+    { from: 'visitor', to: 'db', label: 'visit or follow' },
+    { from: 'db', to: 'worker' },
+    { from: 'worker', to: 'dash', label: 'daily totals' },
+    { from: 'db', to: 'dash' },
+  ]}
+/>
+
 <Accordions>
 <Accordion title="For developers">
 

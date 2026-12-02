@@ -64,6 +64,77 @@ Once published, people can find the event and join it, until it ends or the orga
 
 There are seven kinds of event: volunteering drive, fundraiser, workshop, awareness campaign, meetup, cultural event and other.
 
+## Your data
+
+### What we collect
+
+**About the event**, from the organization:
+
+| Data | Required to publish | Shown publicly |
+| --- | --- | --- |
+| Name, description, kind, tags, cover image | Name, description and cover | Yes |
+| Format, venue address, city, state, country, map | The venue for in-person events | Yes |
+| Online platform and meeting link | The link for online events | The platform yes, the link no |
+| Start, end and time zone | Yes | Yes |
+| Who can join, number of spots, waitlist on or off | Yes | Yes |
+| Extra details: about, agenda, what to bring, getting there, cost, fundraiser, languages, minimum age, join requirements, contact email, government-sponsored | No | Yes |
+
+**About each person who joins:**
+
+| Data | When | Required |
+| --- | --- | --- |
+| Name and email, from their account | They press Join | Yes |
+| Their standing: going, asked, waitlisted or declined | Join, and the organizer's decisions | Automatic |
+| A note to the organizer, up to 300 characters | Approval events | No |
+| When the organizer decided, and when they checked in | The organizer acts | Automatic |
+
+**About each invitation:** the invited email address, who sent it, and when it was used.
+
+### Why
+
+- **Event details** tell people what, when and where, so they can decide to come.
+- **The meeting link** is kept back so only people with a spot can enter the online room.
+- **Name and email** let the organizer know who is coming and let KarmaCircle email them about changes.
+- **Standing, decisions and check-in** run the guest list and the door.
+- **Invitations** let invited people in, even to a full or invite-only event.
+
+### What we do with it
+
+- **Anyone** sees the event details, except the meeting link.
+- **The meeting link** is shown only to the organizer and to people who are going, and is never put in an email.
+- **The hosting organization** sees each person's name, email, standing, note and check-in time, and can download them as a spreadsheet.
+- **Other people** never see who else joined.
+- **The email service (Resend)** receives each person's address and the email's contents.
+  A copy of each email waits in the job queue and is deleted 7 days after sending, or 30 days after it finally fails.
+- **Kept:** published and cancelled events, and their guest lists, are kept for good.
+  Drafts can be deleted.
+- **Leaving** an event before it starts deletes your registration.
+  A "declined" record is kept so the same request cannot be sent again.
+- **An invitation** is kept until the organizer takes it back.
+
+### How it moves
+
+<Flow
+  caption="What happens to your name and email when you join an event."
+  steps={[
+    { id: 'you', label: 'You press Join', kind: 'person' },
+    { id: 'api', label: 'API', note: 'Checks spots and access', kind: 'system' },
+    { id: 'db', label: 'Database', note: 'Your registration', kind: 'data' },
+    { id: 'host', label: 'Hosting organization', note: 'Guest list and spreadsheet', kind: 'org' },
+    { id: 'queue', label: 'Email queue', note: 'Saved with your registration', kind: 'time' },
+    { id: 'worker', label: 'Worker', kind: 'system' },
+    { id: 'mail', label: 'Email service', note: 'Delivers your email', kind: 'email' },
+  ]}
+  links={[
+    { from: 'you', to: 'api' },
+    { from: 'api', to: 'db', label: 'saves' },
+    { from: 'api', to: 'queue' },
+    { from: 'db', to: 'host' },
+    { from: 'queue', to: 'worker' },
+    { from: 'worker', to: 'mail' },
+  ]}
+/>
+
 ## In this section
 
 <Cards>

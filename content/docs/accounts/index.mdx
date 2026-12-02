@@ -34,6 +34,68 @@ It is either a **personal** account or an **organization** account, chosen at si
 - **Your details are yours.** Nobody else can read your account, and your password is stored in a form that cannot be read back.
 - **Not built yet:** deleting an account, changing your email, and a change-password page.
 
+## Your data
+
+### What we collect
+
+| Data | When | Required |
+| --- | --- | --- |
+| Account type: personal or organization | Sign-up | Yes |
+| Name | Sign-up, or from Google | Yes |
+| Email address | Sign-up, or from Google | Yes |
+| Password, stored as a one-way hash | Sign-up and password reset | Yes, unless you use Google |
+| A username made from your email | Sign-up, automatically | Automatic |
+| Short bio | Your profile | No |
+| City, state, country, address and PIN code | Your profile | No |
+| Sign-up date | Sign-up, automatically | Automatic |
+
+From Google we take only your name and email address.
+
+### Why
+
+- **Account type** decides what you can do: only organization accounts can host events.
+- **Name** is what organizers and organizations see when you join or follow.
+- **Email** is how you sign in, and where event and password emails go.
+- **Password** proves it is you.
+  Nobody, including KarmaCircle, can read it back.
+- **Username** gives every account a unique name inside the system.
+- **Bio and location** let you fill in a profile.
+  They are never shown publicly.
+
+### What we do with it
+
+- **You** can see and edit all of it.
+  Nobody else can open your account.
+- **Organizers** of events you join see your name and email.
+  See [Events](/docs/events#your-data).
+- **Organizations** you follow see your name on their dashboard, not your email.
+- **The email service (Resend)** receives your email address when an email is sent to you.
+- **Google** is involved only if you choose Continue with Google.
+- **Kept** for as long as the account exists.
+  Deleting an account is not built yet.
+- A password-reset link is stored only as a hash, and stops working after one hour.
+
+### How it moves
+
+<Flow
+  caption="Where your account details go after you type them."
+  steps={[
+    { id: 'you', label: 'You', note: 'Sign up or edit your profile', kind: 'person' },
+    { id: 'google', label: 'Google', note: 'Only if you choose it', kind: 'web' },
+    { id: 'api', label: 'API', note: 'Checks the input, hashes the password', kind: 'system' },
+    { id: 'db', label: 'Database', kind: 'data' },
+    { id: 'mail', label: 'Email service', note: 'Your address, to send you emails', kind: 'email' },
+    { id: 'orgs', label: 'Organizers you deal with', note: 'Name, and email for events you join', kind: 'org' },
+  ]}
+  links={[
+    { from: 'you', to: 'api' },
+    { from: 'google', to: 'api', label: 'name and email' },
+    { from: 'api', to: 'db', label: 'saves' },
+    { from: 'db', to: 'mail' },
+    { from: 'db', to: 'orgs' },
+  ]}
+/>
+
 ## In this section
 
 <Cards>
