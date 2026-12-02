@@ -1,0 +1,5 @@
+{
+  "title": "Platform",
+  "icon": "Server",
+  "pages": ["index", "background-jobs", "data", "deploy-and-run"]
+}

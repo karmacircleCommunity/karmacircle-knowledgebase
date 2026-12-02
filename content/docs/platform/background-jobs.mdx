@@ -1,0 +1,64 @@
+---
+title: Background jobs
+description: How slow work like emails is queued and done by the worker, without making people wait.
+---
+
+Some work is too slow to do while someone waits, like emailing everyone going to an event.
+The API writes that work down as a **job**, and a small separate program, the **worker**, does it.
+
+## The life of a job
+
+<Flow
+  caption="A job is saved with the change that caused it, so neither can happen without the other."
+  steps={[
+    { id: 'change', label: 'A change is saved', note: 'For example, an event is cancelled', kind: 'person' },
+    { id: 'job', label: 'Job saved with it', kind: 'data' },
+    { id: 'wake', label: 'Worker woken', note: 'Or the hourly check', kind: 'time' },
+    { id: 'run', label: 'Worker does the job', kind: 'system' },
+    { id: 'done', label: 'Done', note: 'Deleted after 7 days', kind: 'done' },
+    { id: 'retry', label: 'Retry later', note: '30 s, 2 min, 8 min, 32 min', kind: 'time' },
+    { id: 'dead', label: 'Given up', note: 'After 5 tries, kept 30 days', kind: 'time' },
+  ]}
+  links={[
+    { from: 'change', to: 'job' },
+    { from: 'job', to: 'wake' },
+    { from: 'wake', to: 'run' },
+    { from: 'run', to: 'done', label: 'works' },
+    { from: 'run', to: 'retry', label: 'fails' },
+    { from: 'retry', to: 'run' },
+    { from: 'retry', to: 'dead', label: 'too many tries' },
+  ]}
+/>
+
+## What the worker does today
+
+| Job | What it does |
+| --- | --- |
+| **Email** | Sends event emails, up to 100 in one go. |
+| **View totals** | Adds up organization profile views per day for the dashboard. |
+| **Clean-up** | Deletes finished jobs after a week and failed ones after a month. |
+
+## Good to know
+
+- The worker sleeps when there is nothing to do, and wakes when the API calls it, when it starts, or once an hour as a safety net.
+- A job never runs twice by accident: the email service ignores a repeat of the same batch.
+- There is a daily email limit. Emails over it wait for the next day.
+- Event reminders, automatic waitlist moves and other timed jobs are not built yet.
+
+<Accordions>
+<Accordion title="For developers">
+
+- Transactional outbox: services call `transactionWithEmails` and `enqueueEmail`, which insert into `jobs` inside the same transaction; after the commit `wakeWorker()` calls `POST /wake` with a bearer secret.
+- Claim: one `UPDATE` over `SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1`, adding an attempt and moving `run_at` two minutes ahead as a lease. Two jobs run at once, each with a one-minute timeout.
+- Kinds: `email` (`{"messages":[{"to","subject","html"}]}`, 1 to 100) and `analytics_rollup` (deduplicated per 10 minutes with `dedupe_key`).
+- Status: `queued`, `done`, `dead`. To rerun a dead job set `status` to `queued` and `attempts` to 0.
+- Worker endpoints: `POST /wake` (202) and `GET /healthz` (no database). Hourly safety net: [`worker-wake.yml`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/.github/workflows/worker-wake.yml).
+
+| Piece | Where |
+| --- | --- |
+| Queue (API) | [`job.service.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/jobs/job.service.ts) |
+| Worker | [`apps/worker/`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/worker/README.md), [`runner.go`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/worker/runner.go), [`queue.go`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/worker/queue.go) |
+| Spec | [`docs/specs/worker.md`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/docs/specs/worker.md) |
+
+</Accordion>
+</Accordions>

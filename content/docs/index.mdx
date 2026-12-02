@@ -1,0 +1,42 @@
+---
+title: Welcome
+description: What KarmaCircle is and how to use this guide.
+---
+
+KarmaCircle connects NGOs, charities and community groups with the people who want to help them.
+
+<Flow
+  caption="KarmaCircle in one picture."
+  direction="LR"
+  steps={[
+    { id: 'person', label: 'People', note: 'Follow, join, support', kind: 'person' },
+    { id: 'org', label: 'Organizations', note: 'Share their work', kind: 'org' },
+    { id: 'event', label: 'Events', note: 'Drives, classes, meetups', kind: 'event' },
+  ]}
+  links={[
+    { from: 'person', to: 'org', label: 'follow and support' },
+    { from: 'org', to: 'event', label: 'host' },
+    { from: 'person', to: 'event', label: 'join' },
+  ]}
+/>
+
+## How to read this guide
+
+- **Each page is short.** It says what something is, shows one diagram, and lists what is good to know.
+- **Diagrams are interactive.** Hover a box to light up its connections, drag to move around, and use + and - to zoom.
+- **Technical details are tucked away** in a "For developers" box at the end of each page.
+- **AI tools** can read the whole guide as plain text at [/llms.txt](/llms.txt) and [/llms-full.txt](/llms-full.txt), or any single page by adding `.md` to its address.
+
+## Start with an area
+
+<Cards>
+  <Card title="Events" href="/docs/events" description="Create, publish, join and manage events." />
+  <Card title="Organizations" href="/docs/organizations" description="Profiles, followers and the dashboard." />
+  <Card title="Payments" href="/docs/payments" description="How supporters pay an organization." />
+  <Card title="Accounts" href="/docs/accounts" description="Sign up, sign in and your profile." />
+  <Card title="Web app" href="/docs/web-app" description="Every screen, and how it looks." />
+  <Card title="Platform" href="/docs/platform" description="How the pieces fit behind the scenes." />
+</Cards>
+
+The code is the final word.
+If this guide and the [code](https://github.com/karmacircleCommunity/KarmaCircle) ever disagree, the code is right and the page gets fixed.

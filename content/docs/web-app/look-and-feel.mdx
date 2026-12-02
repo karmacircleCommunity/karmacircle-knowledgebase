@@ -1,0 +1,42 @@
+---
+title: Look and feel
+description: KarmaCircle's colours, fonts and layout rules in short.
+---
+
+KarmaCircle looks warm and calm: cream backgrounds, one clay accent colour, and clear type.
+The full design system lives at [brand.karmacircle.org](https://brand.karmacircle.org).
+
+## Colours
+
+| Colour | Hex | Used for |
+| --- | --- | --- |
+| Clay | `#a8623e` | the one accent: main buttons, links, focus |
+| Cream | `#fffcf7` | page background |
+| Warm cream | `#faf4ec` | banded sections and cards |
+| Ink | `#212529` | body text |
+| Dark | `#0e0906` | footer |
+
+Status colours: green `#2e6b4a` for success, red `#a8402f` for errors, amber `#8a5a12` for warnings, blue `#3a6a8a` for information.
+
+## Fonts
+
+- **Outfit** for headings, buttons and labels.
+- **Poppins** for paragraphs.
+
+## Layout rules
+
+- Every screen works from small phones (320 pixels wide) up to very large monitors.
+- Content is capped to a comfortable width and centred on big screens.
+- On phones, text and forms are left-aligned with 36 pixels of side padding.
+- Shared pieces (buttons, dropdowns, loading placeholders) are reused instead of rebuilt.
+
+<Accordions>
+<Accordion title="For developers">
+
+- Tokens live once in the `@theme` block of [`styles/index.css`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/styles/index.css); there is no Tailwind config file.
+- Rule order: shared component, documented pattern, token, Tailwind default, arbitrary value last.
+- Page shell: `mx-auto max-w-6xl px-9 sm:px-10 lg:px-12`. Radii: inputs `rounded-lg`, dropdowns `rounded-xl`, cards and modals `rounded-2xl`, badges `rounded-full`.
+- The app's spec: [`docs/specs/design-system/`](https://github.com/karmacircleCommunity/KarmaCircle/tree/main/docs/specs/design-system).
+
+</Accordion>
+</Accordions>

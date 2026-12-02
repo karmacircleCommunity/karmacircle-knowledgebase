@@ -1,0 +1,66 @@
+---
+title: The screens
+description: Every page of the KarmaCircle website, what it is for, and who can open it.
+---
+
+The KarmaCircle website is a set of pages that all talk to the same API.
+Most pages are open to everyone; the ones for running things need an account.
+
+## How people move around
+
+<Flow
+  caption="The main pages and the usual paths between them."
+  steps={[
+    { id: 'home', label: 'Home', note: '/', kind: 'web' },
+    { id: 'auth', label: 'Sign in or sign up', note: '/auth/signin', kind: 'person' },
+    { id: 'orgs', label: 'Organizations', note: '/organizations', kind: 'org' },
+    { id: 'orgpage', label: 'Organization page', note: '/organization/:handle', kind: 'org' },
+    { id: 'events', label: 'Events', note: '/events', kind: 'event' },
+    { id: 'eventpage', label: 'Event page', note: '/events/:id', kind: 'event' },
+    { id: 'mine', label: 'My Events', note: '/events/mine', kind: 'done' },
+    { id: 'dash', label: 'Dashboard', note: '/dashboard', kind: 'data' },
+  ]}
+  links={[
+    { from: 'home', to: 'auth' },
+    { from: 'home', to: 'orgs' },
+    { from: 'home', to: 'events' },
+    { from: 'orgs', to: 'orgpage' },
+    { from: 'events', to: 'eventpage' },
+    { from: 'auth', to: 'mine' },
+    { from: 'auth', to: 'dash', label: 'organizations' },
+  ]}
+/>
+
+## Every page
+
+| Page | What it is for | Who |
+| --- | --- | --- |
+| Home `/` | What KarmaCircle is, how a drive works, how to help | Anyone |
+| Sign in or sign up `/auth/signin` | One email-first page | Signed out |
+| Forgot and reset password | Get a link and choose a new password | Signed out |
+| Organizations `/organizations` | Search and browse organizations | Anyone |
+| Organization page `/organization/:handle` | One organization: follow, support, see events | Anyone |
+| Events `/events` | Search and browse events | Anyone |
+| Event page `/events/:id` | Details, join, add to calendar | Anyone |
+| My Events `/events/mine` | Events you attend, and events you host | Signed in |
+| Edit profile `/user/setup` | Bio, city and address | Signed in |
+| Organization setup `/organization/setup` | Setup questions, then the profile editor | Organizations |
+| Dashboard `/dashboard` | Followers, events, support and views | Organizations |
+| Create, edit, attendees `/organization/events/...` | Run your events | Organizations |
+
+## Good to know
+
+- Pages load fast because each one downloads only when it is first opened.
+- Lists load more as you scroll, with grey placeholders while they load.
+- If something fails, the page says so in plain words and offers to try again.
+
+<Accordions>
+<Accordion title="For developers">
+
+- Routes: [`routesConfig.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/app/routes/routesConfig.tsx). Every page except `/` is lazy-loaded.
+- Reads use SWR (`useSWR`, and `usePagedList` over `useSWRInfinite` for paged lists); calls go through [`KarmaCircleApi.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/services/KarmaCircleApi.ts) with axios.
+- The signed-in user lives in Redux (persisted); `SessionBootstrap` re-checks it with `GET /user/profile` on start-up.
+- The home page also finishes a Google sign-in when the `OAuthLoginInitiated` cookie is present.
+
+</Accordion>
+</Accordions>

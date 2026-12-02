@@ -1,0 +1,71 @@
+---
+title: Manage an event
+description: The organizer's tools - attendees, approvals, check-in, invitations, edits and cancelling.
+---
+
+Organizers run their events from **My Events** and from each event's **Attendees** page.
+
+## The organizer's tools
+
+<Flow
+  caption="Where each organizer task lives."
+  steps={[
+    { id: 'mine', label: 'My Events, Hosting', note: 'Upcoming, Past and Drafts', kind: 'org' },
+    { id: 'edit', label: 'Edit', note: 'Change details until it ends', kind: 'event' },
+    { id: 'cancel', label: 'Cancel', note: 'Once, with no undo', kind: 'time' },
+    { id: 'attendees', label: 'Attendees page', note: 'Everyone who joined', kind: 'person' },
+    { id: 'requests', label: 'Approve or decline', note: 'Requests and waitlist', kind: 'done' },
+    { id: 'checkin', label: 'Check in', note: 'At the door', kind: 'done' },
+    { id: 'invite', label: 'Invite by email', kind: 'email' },
+    { id: 'csv', label: 'Download CSV', kind: 'data' },
+  ]}
+  links={[
+    { from: 'mine', to: 'edit' },
+    { from: 'mine', to: 'cancel' },
+    { from: 'mine', to: 'attendees' },
+    { from: 'attendees', to: 'requests' },
+    { from: 'attendees', to: 'checkin' },
+    { from: 'attendees', to: 'invite' },
+    { from: 'attendees', to: 'csv' },
+  ]}
+/>
+
+## Attendees
+
+- Lists for **Going**, **Requests**, **Waitlist** and **Declined**, with search by name or email.
+- **Approve** or **Move up** makes someone going, even past the capacity. They get a confirmation email.
+- **Decline** removes someone and emails them. If they were going, their spot opens up.
+- **Check in** records when someone arrived. It can be undone.
+- **Invite** people by email on approval and invite-only events, up to 50 at a time and 200 per event. Unused invitations can be taken back.
+- **Download CSV** gives everyone, with name, email, status, note and check-in time.
+
+## Editing
+
+- Anything except the page address can change, until the event ends.
+- If the time, place, format or meeting link of a live event changes, everyone going gets an email listing what moved.
+- If two people edit at once, the second save is refused and asks them to reload, so nobody overwrites the other.
+- Capacity cannot go below the number of people already going.
+
+## Cancelling
+
+- Cancelling is final. The event stays visible with a Cancelled badge and nobody new can join.
+- Everyone going, waiting or asking to join gets one email each.
+- A cancelled event cannot be edited, and a published event is never deleted.
+
+<Accordions>
+<Accordion title="For developers">
+
+- Edit: `PATCH /events/:uid` with only the changed fields; the row is saved with a `version` check (409 "This event just changed" on conflict). Sending `uid` is a 400.
+- Cancel: `POST /events/:uid/cancel` flips `status` to `cancelled` with one conditional update and queues the emails in the same transaction.
+- Attendees: `GET /events/:uid/attendees` (50 per page), `GET /events/:uid/attendees/export`, `PATCH /events/:uid/attendees/:registrationId` (check-in), `POST .../approve`, `POST .../decline`. Only the hosting organization may call them.
+- CSV cells that start with `=`, `+`, `-`, `@`, a tab or a carriage return are prefixed so spreadsheets do not run them as formulas.
+
+| Piece | Where |
+| --- | --- |
+| Hosting list | [`HostedEvents.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/events/components/HostedEvents.tsx) |
+| Attendee page | [`EventAttendees.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/events/pages/EventAttendees.tsx) |
+| Edit form | [`EditEvent.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/events/pages/EditEvent.tsx) |
+| Service | [`event.service.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/events/event.service.ts) |
+
+</Accordion>
+</Accordions>

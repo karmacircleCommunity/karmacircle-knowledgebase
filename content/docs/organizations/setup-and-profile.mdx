@@ -1,0 +1,73 @@
+---
+title: Setup and public profile
+description: The setup questions, the profile editor, the directory and what a public profile shows.
+---
+
+An organization answers a few setup questions to go live, then keeps its profile current from an editor.
+Anyone can find it in the directory, signed in or not.
+
+## Setting up
+
+The setup asks one question at a time and saves after each step, so nothing is lost if you leave halfway.
+
+| Step | Asks for |
+| --- | --- |
+| About your work | name, what you do, type of organization, up to 5 causes |
+| Your reach | team size, city and state |
+| Support | whether to accept payments through KarmaCircle |
+
+Once live, the same address (`/organization/setup`) opens an **editor** with a live preview: basics, location and contact, and social links.
+
+**Types:** NGO, Charity, Foundation, Club, Student group, Community group, Trust, Self-help group.
+
+**Causes:** Animal welfare, Disaster relief, Education, Environment, Food and hunger, Healthcare, Livelihood, Women and children, Elderly care, Shelter.
+
+## Being found
+
+<Flow
+  caption="How a visitor reaches an organization."
+  steps={[
+    { id: 'dir', label: 'Directory', note: 'Search by name, description or city', kind: 'web' },
+    { id: 'filter', label: 'Filter by cause', kind: 'web' },
+    { id: 'profile', label: 'Public profile', kind: 'org' },
+    { id: 'follow', label: 'Follow', kind: 'person' },
+    { id: 'events', label: 'See its events', kind: 'event' },
+    { id: 'support', label: 'Support it', note: 'If support is on', kind: 'money' },
+  ]}
+  links={[
+    { from: 'dir', to: 'filter' },
+    { from: 'dir', to: 'profile' },
+    { from: 'filter', to: 'profile' },
+    { from: 'profile', to: 'follow' },
+    { from: 'profile', to: 'events' },
+    { from: 'profile', to: 'support' },
+  ]}
+/>
+
+A public profile shows the cover and logo, the story, causes, team size, followers, the team, upcoming and past events, contact details and a map, and the Support button when it is switched on.
+
+## Good to know
+
+- Verified organizations show a tick and appear higher in the directory.
+- "Funds raised (stated)" is a figure the organization types in. "Raised via KarmaCircle" is counted from real, checked payments. The two are never added together.
+- The editor does not yet change the logo, cover, gallery or team list.
+
+<Accordions>
+<Accordion title="For developers">
+
+- Setup and editor both save with `PATCH /organizations/me`; each wizard step sends only its own fields. The schema is strict: `status`, `verified`, `followers`, `handle` and `ownerEmail` cannot be sent.
+- Organizations made through Google sign-up get their row on the first call to `GET /organizations/me` (`findOrCreateForOwner`).
+- Types and causes come from `GET /organizations/taxonomy`.
+- Directory: `GET /organizations` (live only, 12 per page in the web app). Profile: `GET /organizations/:handle`; a draft and an unknown handle both answer 404.
+- Limits: name 1 to 120, description up to 500, up to 5 causes, team size 1 to 1,000,000, phone 7 to 15 digits.
+
+| Piece | Where |
+| --- | --- |
+| Setup wizard | [`OrganizationSetup.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/organizations/pages/OrganizationSetup.tsx) |
+| Editor | [`OrganizationProfileEditor.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/organizations/components/OrganizationProfileEditor.tsx) |
+| Directory | [`Organizations.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/organizations/pages/Organizations.tsx) |
+| Profile | [`OrganizationProfile.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/organizations/pages/OrganizationProfile.tsx) |
+| Request rules | [`organization.validation.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/organizations/organization.validation.ts) |
+
+</Accordion>
+</Accordions>

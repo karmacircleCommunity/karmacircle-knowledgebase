@@ -1,0 +1,65 @@
+---
+title: Supporting an organization
+description: How a visitor pays an organization online, and how KarmaCircle checks the payment before counting it.
+---
+
+Anyone can support an organization that has switched its **Support** button on.
+They pick an amount, pay through Razorpay, and KarmaCircle checks the payment is real before counting it.
+No account is needed.
+
+## How a payment works
+
+<Flow
+  caption="From choosing an amount to a counted payment."
+  steps={[
+    { id: 'pick', label: 'Choose an amount', note: '500, 1000, 2500, 5000 rupees or your own', kind: 'person' },
+    { id: 'order', label: 'KarmaCircle creates an order', kind: 'system' },
+    { id: 'pay', label: 'Pay in Razorpay', note: 'Card, UPI and other methods', kind: 'money' },
+    { id: 'check', label: 'KarmaCircle checks the payment', note: 'Using Razorpay\'s signature', kind: 'system' },
+    { id: 'counted', label: 'Counted', note: 'Added to "Raised via KarmaCircle"', kind: 'done' },
+    { id: 'failed', label: 'Not counted', note: 'The check did not match', kind: 'time' },
+  ]}
+  links={[
+    { from: 'pick', to: 'order' },
+    { from: 'order', to: 'pay' },
+    { from: 'pay', to: 'check' },
+    { from: 'check', to: 'counted', label: 'matches' },
+    { from: 'check', to: 'failed', label: 'does not match' },
+  ]}
+/>
+
+<Steps>
+<Step>
+**Pick an amount** (at least 1 rupee) and, if you like, a name to show the organization.
+</Step>
+<Step>
+**Pay** in Razorpay's secure window.
+</Step>
+<Step>
+**KarmaCircle checks the payment** with Razorpay's signature. Only a checked payment is counted, and it can never be counted twice.
+</Step>
+</Steps>
+
+## Good to know
+
+- Payments are in Indian rupees only, up to 10 lakh at a time.
+- An organization can receive support only when it is live and has switched support on.
+- Its page shows two figures: "Raised via KarmaCircle" (checked payments) and "Funds raised (stated)" (typed in by the organization).
+- The organization sees recent supporters on its dashboard. Anyone who gave no name shows as "Anonymous supporter".
+
+<Accordions>
+<Accordion title="For developers">
+
+- Order: `POST /payment/organizations/:handle/order` with `amount` in rupees. The API converts to paise, creates a Razorpay order in `INR`, and saves a `payment_orders` row as `created`.
+- Verify: `POST /payment/organizations/:handle/verify` computes HMAC-SHA256 of `"<order id>|<payment id>"` with `RAZORPAY_KEY_SECRET` and compares it timing-safely. A match marks the order `paid` and adds its paise to `organizations.raised_via_platform_paise` in one transaction; only the call that changes the status credits it.
+- Without Razorpay keys the API answers 503.
+- `payment_orders.status` is `created`, `paid` or `failed`; money is stored in paise.
+
+| Piece | Where |
+| --- | --- |
+| Support window | [`SponsorOrganizationModal.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/organizations/components/SponsorOrganizationModal.tsx) |
+| Service | [`payment.service.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/payments/payment.service.ts) |
+| Table | [`order.model.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/payments/order.model.ts) (`payment_orders`) |
+
+</Accordion>
+</Accordions>

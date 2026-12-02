@@ -1,0 +1,75 @@
+---
+title: Create and publish
+description: How an organization creates an event, saves a draft and makes it public.
+---
+
+An organization creates an event with a short four-step form.
+It can save a draft at any point and publish when everything is ready.
+
+## How it works
+
+<Flow
+  caption="From an empty form to a live event."
+  steps={[
+    { id: 'basics', label: '1. The basics', note: 'Name, description, kind, cover image', kind: 'event' },
+    { id: 'who', label: '2. Who can attend', note: 'Open, approval or invite only, and spots', kind: 'person' },
+    { id: 'when', label: '3. When and where', note: 'Dates, time zone, venue or meeting link', kind: 'time' },
+    { id: 'review', label: '4. Review', note: 'Check everything in a live preview', kind: 'done' },
+    { id: 'draft', label: 'Save as draft', note: 'Only the organization sees it', kind: 'data' },
+    { id: 'publish', label: 'Publish', note: 'The event page goes live', kind: 'web' },
+  ]}
+  links={[
+    { from: 'basics', to: 'who' },
+    { from: 'who', to: 'when' },
+    { from: 'when', to: 'review' },
+    { from: 'review', to: 'draft' },
+    { from: 'review', to: 'publish' },
+    { from: 'draft', to: 'publish', label: 'later' },
+  ]}
+/>
+
+<Steps>
+<Step>
+**Fill in the steps** in any order. A preview shows the event as people will see it.
+</Step>
+<Step>
+**Add a cover image.** It uploads as soon as it is picked (PNG, JPEG, WebP or GIF, up to 5 MB).
+</Step>
+<Step>
+**Save a draft or publish.** A draft can be finished later from My Events.
+</Step>
+</Steps>
+
+## Good to know
+
+| | A draft needs | Publishing also needs |
+| --- | --- | --- |
+| Name | 10 to 80 characters | same |
+| Dates | a start in the future and an end after it | same |
+| Description | optional | 20 to 200 characters |
+| Cover image | optional | required |
+| Place | optional | the venue for in-person, the meeting link for online, both for hybrid |
+
+- **The page address** (like `/events/beach-cleanup`) is made from the name and can never change later.
+- **Times** are entered in the event's own time zone. Visitors see that time, plus their own when it differs.
+- **Unpublishing** a live event back to a draft only works while nobody has joined. After that, the organizer cancels instead.
+- **Deleting** only works for drafts. A published event is never deleted.
+- Extra details such as the agenda, cost, what to bring and languages are added later on the edit form.
+
+<Accordions>
+<Accordion title="For developers">
+
+- Create: `POST /events/create` with `status: draft` or published. A taken `uid` answers 409; reserved words are `mine`, `new`, `create`, `edit`, `admin`, `api`.
+- Publish, unpublish, delete: `POST /events/:uid/publish`, `POST /events/:uid/unpublish`, `DELETE /events/:uid` (drafts only). Saves use a `version` check, so a stale save answers 409.
+- Cover upload: `POST /uploads/event-covers` returns a short-lived Vercel Blob client token (or a signed local `PUT /uploads/local/:token` in development). The event stores only the https link.
+- Tags: up to 8, each up to 30 characters. Capacity: 1 to 100000, or empty for no limit. Time zones must be full IANA names or `UTC`.
+
+| Piece | Where |
+| --- | --- |
+| Form | [`CreateEvents.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/events/components/CreateEvents.tsx) at `/organization/events/new` |
+| Browser checks | [`validateEvent.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/events/utils/validateEvent.ts) |
+| API rules | [`event.validation.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/events/event.validation.ts) |
+| Uploads | [`upload.service.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/uploads/upload.service.ts) |
+
+</Accordion>
+</Accordions>

@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+@import '@xyflow/react/dist/style.css';
+
+/*
+ * KarmaCircle brand on top of Fumadocs. Colours come from the brand site
+ * (brand.karmacircle.org). Light is the default; dark is a toggle.
+ */
+@theme {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-outfit), var(--font-poppins), ui-sans-serif, sans-serif;
+
+  --color-fd-background: #fffcf7;
+  --color-fd-foreground: #212529;
+  --color-fd-muted: #f6efe5;
+  --color-fd-muted-foreground: #6b6157;
+  --color-fd-popover: #fffcf7;
+  --color-fd-popover-foreground: #212529;
+  --color-fd-card: #faf4ec;
+  --color-fd-card-foreground: #212529;
+  --color-fd-border: #ece5da;
+  --color-fd-primary: #a8623e;
+  --color-fd-primary-foreground: #fffcf7;
+  --color-fd-secondary: #f3e1d4;
+  --color-fd-secondary-foreground: #5c3420;
+  --color-fd-accent: #f3e1d4;
+  --color-fd-accent-foreground: #5c3420;
+  --color-fd-ring: #ce8863;
+
+  /* Diagram nodes, one tint per area. */
+  --color-kb-events: #f3e1d4;
+  --color-kb-orgs: #e3ecdf;
+  --color-kb-people: #e6e3f1;
+  --color-kb-money: #f5ead0;
+  --color-kb-system: #e1e9ef;
+}
+
+.dark {
+  --color-fd-background: #12100c;
+  --color-fd-foreground: #f7ecdf;
+  --color-fd-muted: #201b16;
+  --color-fd-muted-foreground: #a3968a;
+  --color-fd-popover: #171310;
+  --color-fd-popover-foreground: #f7ecdf;
+  --color-fd-card: #1a1612;
+  --color-fd-card-foreground: #f7ecdf;
+  --color-fd-border: #3d3229;
+  --color-fd-primary: #ce8863;
+  --color-fd-primary-foreground: #12100c;
+  --color-fd-secondary: #3a2418;
+  --color-fd-secondary-foreground: #f0c3a6;
+  --color-fd-accent: #3a2418;
+  --color-fd-accent-foreground: #f0c3a6;
+  --color-fd-ring: #ce8863;
+
+  --color-kb-events: #3a2418;
+  --color-kb-orgs: #22301f;
+  --color-kb-people: #2a2638;
+  --color-kb-money: #3a301a;
+  --color-kb-system: #1f2a33;
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: #201b16;
+  --color-fd-secondary: #2a221b;
+  --color-fd-muted-foreground: #c9bcae;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}
+
+/* React Flow sits on the page background, not its own grey canvas. */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--color-fd-muted-foreground);
+  --xy-edge-stroke-width: 1.5;
+}
+
+.react-flow__attribution {
+  display: none;
+}

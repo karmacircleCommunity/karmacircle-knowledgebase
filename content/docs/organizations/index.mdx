@@ -1,0 +1,68 @@
+---
+title: Organizations
+description: What an organization is, when it becomes public, and what it can do.
+---
+
+An organization is an NGO, charity, trust, club or community group with its own page on KarmaCircle.
+It hosts events, gains followers and can accept support payments.
+
+## From sign-up to public page
+
+<Flow
+  caption="An organization stays hidden until its profile is complete."
+  steps={[
+    { id: 'signup', label: 'Sign up as an organization', kind: 'person' },
+    { id: 'draft', label: 'Hidden draft', note: 'Created automatically', kind: 'data' },
+    { id: 'setup', label: 'Fill in the setup', note: 'A few short questions', kind: 'org' },
+    { id: 'live', label: 'Live', note: 'Listed in the directory', kind: 'web' },
+  ]}
+  links={[
+    { from: 'signup', to: 'draft' },
+    { from: 'draft', to: 'setup' },
+    { from: 'setup', to: 'live', label: 'all required details given' },
+  ]}
+/>
+
+<Steps>
+<Step>
+**Sign up.** Choosing "organization" at sign-up creates the account and an empty, hidden organization.
+</Step>
+<Step>
+**Answer the setup questions**: what you do, your causes, team size and city.
+</Step>
+<Step>
+**Go live.** The moment the required details are filled in, the page becomes public. Nothing else to press.
+</Step>
+</Steps>
+
+## What an organization can do
+
+- Host [events](/docs/events) and manage who comes.
+- Show a public profile with its story, causes, team and contact details.
+- Gain followers.
+- Turn on a **Support** button so people can [pay it online](/docs/payments).
+- Watch followers, events, support and profile views on a private [dashboard](/docs/organizations/dashboard-and-followers).
+
+## Good to know
+
+- **Required to go live:** a description, a type (such as NGO or Trust), at least one cause, team size and city.
+- **Hidden until live.** A draft does not show in the directory, and its page says "not found".
+- **Private details stay private.** The phone number, the owner's email and the member list are never shown publicly.
+- **Verified** organizations get a tick. Only KarmaCircle can set it.
+
+<Accordions>
+<Accordion title="For developers">
+
+- `organizations.status` is `draft`, `live` or `suspended`. A save that fills `description`, `tag`, `domains`, `teamSize` and `city` sets `live` in the same transaction.
+- What is public is decided in one place: `toPublic` and `toPrivate` in the organization service.
+- The `handle` is the public address (`/organization/<handle>`) and never changes.
+
+| Piece | Where |
+| --- | --- |
+| Web screens | [`features/organizations`](https://github.com/karmacircleCommunity/KarmaCircle/tree/main/apps/web/src/features/organizations) |
+| API routes | [`organization.routes.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/organizations/organization.routes.ts) |
+| Service | [`organization.service.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/organizations/organization.service.ts) |
+| Tables | `organizations`, `organization_follows`, `organization_analytics_events`, `organization_view_daily` |
+
+</Accordion>
+</Accordions>

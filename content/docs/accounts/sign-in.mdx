@@ -1,0 +1,59 @@
+---
+title: Sign up and sign in
+description: The single email-first page that signs people in or creates their account, and Continue with Google.
+---
+
+Signing in and signing up happen on the same page.
+You type your email first, and the page works out the rest.
+
+## How it works
+
+<Flow
+  caption="One page for both new and returning people."
+  steps={[
+    { id: 'email', label: 'Pick personal or organization, enter email', kind: 'person' },
+    { id: 'known', label: 'Is there an account?', kind: 'system' },
+    { id: 'password', label: 'Enter password', kind: 'person' },
+    { id: 'new', label: 'Enter name and a new password', kind: 'person' },
+    { id: 'in', label: 'Signed in', note: 'Back where you started', kind: 'done' },
+    { id: 'setup', label: 'Organization setup', note: 'For new organizations', kind: 'org' },
+  ]}
+  links={[
+    { from: 'email', to: 'known' },
+    { from: 'known', to: 'password', label: 'yes' },
+    { from: 'known', to: 'new', label: 'no' },
+    { from: 'password', to: 'in' },
+    { from: 'new', to: 'in', label: 'personal' },
+    { from: 'new', to: 'setup', label: 'organization' },
+  ]}
+/>
+
+## Continue with Google
+
+Instead of a password, people can press **Continue with Google**.
+Google confirms who they are, and KarmaCircle signs them in, or creates their account if it is their first time.
+KarmaCircle never sees the Google password.
+
+## Good to know
+
+- **Passwords** need at least 8 characters, with a number, a lowercase and an uppercase letter.
+- **Names** use letters and single spaces only.
+- **One account per email.** Signing up again with the same email is refused.
+- **Account type** is set once. A returning person keeps their type whatever they pick on the first step.
+- After signing in, people go back to the page they came from.
+
+<Accordions>
+<Accordion title="For developers">
+
+- `/auth/signin` and `/auth/signup` open the same page. `GET /auth/check-email` decides the next step; then `POST /auth/signin` or `POST /auth/signup`.
+- An organization sign-up creates the login and a draft `organizations` row in one transaction.
+- Google: `GET /auth/google` then `GET /auth/google/callback`, which finds or creates the account by email, sets the `Token` cookie and redirects; the web app then calls `GET /auth/login/success`. Google sign-ups get their organization row on first visit to setup or the dashboard.
+- Return paths are accepted only on this site and never to another `/auth` page.
+
+| Piece | Where |
+| --- | --- |
+| Page | [`Auth.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/authentication/pages/Auth.tsx) |
+| Service | [`auth.service.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/auth/auth.service.ts) |
+
+</Accordion>
+</Accordions>

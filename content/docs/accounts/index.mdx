@@ -1,0 +1,58 @@
+---
+title: Accounts
+description: The two kinds of account and how staying signed in works.
+---
+
+Everyone on KarmaCircle has one login.
+It is either a **personal** account or an **organization** account, chosen at sign-up.
+
+| Account | What it is for |
+| --- | --- |
+| **Personal** | Browse and join events, follow organizations, keep a small profile. |
+| **Organization** | Everything a personal account does, plus a public organization page and hosting events. |
+
+## Staying signed in
+
+<Flow
+  caption="A sign-in lasts 30 days, or until you log out."
+  steps={[
+    { id: 'signin', label: 'Sign in or sign up', kind: 'person' },
+    { id: 'cookie', label: 'A secure sign-in cookie is saved', note: 'Page scripts cannot read it', kind: 'data' },
+    { id: 'use', label: 'Use the site', note: 'The cookie goes with each request', kind: 'web' },
+    { id: 'out', label: 'Signed out', kind: 'done' },
+  ]}
+  links={[
+    { from: 'signin', to: 'cookie' },
+    { from: 'cookie', to: 'use' },
+    { from: 'use', to: 'out', label: 'after 30 days, log out or password reset' },
+  ]}
+/>
+
+## Good to know
+
+- **Logging out** signs you out on every device, not just this one. So does resetting your password.
+- **Your details are yours.** Nobody else can read your account, and your password is stored in a form that cannot be read back.
+- **Not built yet:** deleting an account, changing your email, and a change-password page.
+
+## In this section
+
+<Cards>
+  <Card title="Sign up and sign in" href="/docs/accounts/sign-in" description="One page, email first, or Continue with Google." />
+  <Card title="Password and profile" href="/docs/accounts/password-and-profile" description="Forgotten passwords and editing your profile." />
+</Cards>
+
+<Accordions>
+<Accordion title="For developers">
+
+- Sessions are a JWT in an `httpOnly` cookie named `Token`, valid for 30 days. Logout and password reset end every session of the account.
+- On start-up the web app checks the remembered sign-in with `GET /user/profile`; a rejected session is cleared.
+- Accounts are rows in `users` with `user_type` of `individual` or `organization`. Responses go through `userService.sanitize()` and only to the owner.
+
+| Piece | Where |
+| --- | --- |
+| Auth routes | [`apps/api/src/modules/auth/`](https://github.com/karmacircleCommunity/KarmaCircle/tree/main/apps/api/src/modules/auth) |
+| Session check | [`SessionBootstrap.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/authentication/components/SessionBootstrap.tsx) |
+| Table | `users` |
+
+</Accordion>
+</Accordions>

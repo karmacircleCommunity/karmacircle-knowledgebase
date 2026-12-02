@@ -1,0 +1,78 @@
+---
+title: Events
+description: What an event is, the life of an event, and who can do what.
+---
+
+An event is a drive, class, camp or meetup that an organization hosts.
+Anyone can browse events, and anyone with an account can join them.
+Only organization accounts can create and run events.
+
+## The life of an event
+
+<Flow
+  caption="An event moves through a few simple stages."
+  steps={[
+    { id: 'draft', label: 'Draft', note: 'Saved, only the organization sees it', kind: 'event' },
+    { id: 'live', label: 'Published', note: 'Public, people can join', kind: 'web' },
+    { id: 'cancelled', label: 'Cancelled', note: 'Stays visible with a badge', kind: 'time' },
+    { id: 'past', label: 'Past', note: 'The end time has gone by', kind: 'done' },
+  ]}
+  links={[
+    { from: 'draft', to: 'live', label: 'publish' },
+    { from: 'live', to: 'draft', label: 'unpublish, if nobody joined' },
+    { from: 'live', to: 'cancelled', label: 'cancel' },
+    { from: 'live', to: 'past', label: 'ends' },
+    { from: 'cancelled', to: 'past', label: 'ends' },
+  ]}
+/>
+
+<Steps>
+<Step>
+**Draft.** The organization saves the event with just the basics and finishes it later.
+</Step>
+<Step>
+**Published.** Everyone can see the event and join it.
+</Step>
+<Step>
+**Cancelled.** The organization calls it off. This cannot be undone, and everyone involved gets an email.
+</Step>
+<Step>
+**Past.** Nothing needs to happen: an event is past as soon as its end time goes by.
+</Step>
+</Steps>
+
+## Three ways to set up an event
+
+| Choice | Options |
+| --- | --- |
+| **Where** | In person, online, or both (hybrid) |
+| **Who can join** | Anyone, people the organizer approves, or invited people only |
+| **How many** | A set number of spots with an optional waitlist, or no limit |
+
+There are seven kinds of event: volunteering drive, fundraiser, workshop, awareness campaign, meetup, cultural event and other.
+
+## In this section
+
+<Cards>
+  <Card title="Create and publish" href="/docs/events/create-and-publish" description="The four-step form, drafts and going live." />
+  <Card title="Find and join" href="/docs/events/find-and-join" description="Browsing, joining, waitlists and invitations." />
+  <Card title="Manage an event" href="/docs/events/manage-an-event" description="Attendees, check-in, edits and cancelling." />
+  <Card title="Emails" href="/docs/events/emails" description="Who gets which email, and how it is sent." />
+</Cards>
+
+<Accordions>
+<Accordion title="For developers">
+
+- An event has one stored `status`: `draft`, `published` or `cancelled`. "Past" is not stored: it is worked out from `endsAt`.
+- Format is stored as `mode` (`Offline`, `Online`, `Hybrid`), kind as `eventType`, access as `access` (`open`, `approval`, `invite`).
+- A registration has one `status`: `going`, `pending`, `waitlisted` or `declined`. Only `going` holds a spot.
+
+| Piece | Where |
+| --- | --- |
+| Web feature | [`apps/web/src/features/events/`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/events/SPEC.md) |
+| API service | [`event.service.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/events/event.service.ts) |
+| Model | [`event.model.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/events/event.model.ts) |
+| Tables | `events`, `event_registrations`, `event_invites`, `jobs` |
+
+</Accordion>
+</Accordions>

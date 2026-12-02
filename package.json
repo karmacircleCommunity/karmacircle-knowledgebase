@@ -1,20 +1,36 @@
 {
   "name": "karmacircle-knowledgebase",
   "private": true,
-  "version": "0.1.0",
-  "description": "KarmaCircle's knowledge base: how the platform works, for people and for AI tools. Deployed at knowledgebase.karmacircle.org.",
-  "type": "module",
+  "version": "0.2.0",
+  "description": "KarmaCircle's knowledge base: how the platform works, in plain words for people and in full detail for AI tools. Deployed at knowledgebase.karmacircle.org.",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "check": "astro check"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check": "next typegen && tsc --noEmit",
+    "lint": "eslint"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.43.2",
-    "astro": "^7.4.13",
-    "mermaid": "^12.4.0",
-    "sharp": "^0.35.6",
-    "starlight-llms-txt": "^0.12.0"
+    "@dagrejs/dagre": "^3.1.4",
+    "@xyflow/react": "^13.0.3",
+    "fumadocs-core": "16.19.8",
+    "fumadocs-mdx": "15.6.4",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.8",
+    "lucide-react": "^1.86.0",
+    "next": "16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "16.4.6",
+    "postcss": "^8.5.32",
+    "tailwindcss": "^4.3.5",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

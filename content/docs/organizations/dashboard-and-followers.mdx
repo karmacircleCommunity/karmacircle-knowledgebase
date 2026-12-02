@@ -1,0 +1,65 @@
+---
+title: Dashboard and followers
+description: The owner's private dashboard, how following works, and how profile views are counted.
+---
+
+Every organization owner gets a private dashboard at `/dashboard`.
+It shows how the organization is doing at a glance and refreshes itself every minute.
+
+## What the dashboard shows
+
+| Number | What it counts |
+| --- | --- |
+| Followers | people following the organization |
+| Following | organizations the owner follows |
+| Hosted events | events that are not drafts, all time |
+| Registrations | sign-ups across those events |
+| Support received | paid support payments |
+| Profile views | profile visits in the last 30 days |
+
+Below the numbers: a profile-views chart for 7, 30 or 90 days, the latest followers, recent events, and recent supporters.
+A **profile completeness** bar points to the next detail worth adding, such as a logo or a website.
+
+## How profile views are counted
+
+<Flow
+  caption="Each visit is saved, then added up per day in the background."
+  steps={[
+    { id: 'visit', label: 'Someone opens a profile', kind: 'person' },
+    { id: 'raw', label: 'Visit saved', kind: 'data' },
+    { id: 'worker', label: 'Background worker', note: 'Adds visits up per day', kind: 'system' },
+    { id: 'daily', label: 'Daily totals', kind: 'data' },
+    { id: 'chart', label: 'Dashboard chart', note: 'Daily totals plus today', kind: 'web' },
+  ]}
+  links={[
+    { from: 'visit', to: 'raw' },
+    { from: 'raw', to: 'worker' },
+    { from: 'worker', to: 'daily' },
+    { from: 'daily', to: 'chart' },
+    { from: 'raw', to: 'chart', label: 'latest days' },
+  ]}
+/>
+
+The chart never has gaps: days the worker has not added up yet are counted straight from the saved visits.
+
+## Good to know
+
+- **Following** needs an account. Following twice changes nothing, and an owner cannot follow their own organization.
+- **Views** count page loads, not unique people, and use UTC days. Visits older than a year are deleted.
+- **Supporters** who gave no name show as "Anonymous supporter".
+
+<Accordions>
+<Accordion title="For developers">
+
+- Dashboard: `GET /organizations/dashboard` (401 signed out, 403 for non-organizations), polled every 60 seconds.
+- Follow: `GET`, `POST`, `DELETE /organizations/:handle/follow`, which keep the `followers` counter in step in one transaction.
+- Views: `POST /organizations/:handle/analytics/profile-view` inserts into `organization_analytics_events`. The worker's `analytics_rollup` job writes `organization_view_daily`, deduplicated per 10 minutes.
+
+| Piece | Where |
+| --- | --- |
+| Dashboard | [`Dashboard.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/dashboard/pages/Dashboard.tsx) |
+| Service | [`organization.service.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/organizations/organization.service.ts) |
+| Rollup | [`rollup.go`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/worker/rollup.go) |
+
+</Accordion>
+</Accordions>

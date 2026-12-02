@@ -1,0 +1,84 @@
+---
+title: Find and join
+description: How people browse events, join them, wait for a spot, accept invitations and leave.
+---
+
+Anyone can browse events at `/events`, signed in or not.
+To join, a person needs an account.
+What happens when they press Join depends on how the organizer set the event up.
+
+## What happens when someone joins
+
+<Flow
+  caption="The answer a person gets when they press Join."
+  steps={[
+    { id: 'join', label: 'Person presses Join', kind: 'person' },
+    { id: 'invited', label: 'Were they invited?', kind: 'email' },
+    { id: 'full', label: 'Is the event full?', kind: 'event' },
+    { id: 'access', label: 'Who can join?', note: 'The access level', kind: 'event' },
+    { id: 'going', label: 'Going', note: 'A spot is theirs', kind: 'done' },
+    { id: 'waitlist', label: 'Waitlisted', note: 'If the waitlist is on', kind: 'time' },
+    { id: 'pending', label: 'Asked to join', note: 'The organizer decides', kind: 'time' },
+  ]}
+  links={[
+    { from: 'join', to: 'invited' },
+    { from: 'invited', to: 'going', label: 'yes' },
+    { from: 'invited', to: 'full', label: 'no' },
+    { from: 'full', to: 'waitlist', label: 'yes' },
+    { from: 'full', to: 'access', label: 'no' },
+    { from: 'access', to: 'going', label: 'anyone' },
+    { from: 'access', to: 'pending', label: 'approval' },
+  ]}
+/>
+
+<Steps>
+<Step>
+**Invited people always get in**, even when the event is full.
+</Step>
+<Step>
+**Invite-only events** turn away anyone without an invitation.
+</Step>
+<Step>
+**A full event** puts people on the waitlist if it has one, or says it is full.
+</Step>
+<Step>
+**Otherwise** an open event lets them straight in, and an approval event sends the organizer a request, with an optional note of up to 300 characters.
+</Step>
+</Steps>
+
+## Finding events
+
+- **Upcoming and Past.** An event stays Upcoming until it ends, so one happening right now is still listed.
+- **Search** looks at the event name, city, organizer and tags.
+- **Filters** narrow by who can join, in person or online, and kind of event.
+- More events load as you scroll, 12 at a time.
+- Cancelled events still show, with a Cancelled label. Drafts never show.
+
+The event page shows the details, the organizer, the place, and buttons to add the event to Google Calendar or download it for any other calendar app.
+
+## Good to know
+
+- **The meeting link** of an online event is only shown to the organizer and to people who are going.
+- **Leaving** is possible until the event starts. A spot that frees up is not handed on automatically: the organizer moves people up from the waitlist.
+- **Declined** people cannot ask again unless the organizer approves them later.
+- **My Events** (`/events/mine`) lists what you are attending: Upcoming, Past and Invited.
+
+<Accordions>
+<Accordion title="For developers">
+
+- Join: `POST /events/:uid/join` runs in one transaction that locks the event row, so the last spot cannot be taken twice. Asking twice returns the existing standing.
+- Standing: `GET /events/:uid/registration` returns `status`, `joined` and `invited`. Leave: `DELETE /events/:uid/registration` (409 once started).
+- Directory: `GET /events` with `period=upcoming|past`, search capped at 100 characters, 1 to 100 per page (the web app asks for 12).
+- The API strips `platformLink` from every event response and adds it back only for the host and for people going.
+- Capacity is soft: invites and the organizer's approvals can go past it. Only `going` counts toward it.
+
+| Piece | Where |
+| --- | --- |
+| Directory | [`Events.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/events/pages/Events.tsx) |
+| Event page | [`DetailedEvent.tsx`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/events/pages/DetailedEvent.tsx) |
+| Join button logic | [`joinView.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/web/src/features/events/utils/joinView.ts) |
+| Meeting link rule | [`event.presenter.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/modules/events/event.presenter.ts) |
+| Tables | `event_registrations`, `event_invites` |
+
+</Accordion>
+</Accordions>

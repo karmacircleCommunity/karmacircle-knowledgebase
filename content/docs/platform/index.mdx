@@ -1,0 +1,82 @@
+---
+title: How it fits together
+description: The pieces behind KarmaCircle and how a click turns into saved data.
+---
+
+KarmaCircle is three small programs that share one database.
+
+| Piece | What it does | Built with |
+| --- | --- | --- |
+| **Website** | What people see and click in the browser | React |
+| **API** | Checks every request and reads or saves data | Node.js and Express |
+| **Worker** | Does slow jobs in the background, like sending emails | Go |
+| **Database** | Keeps all the data | PostgreSQL |
+
+## The big picture
+
+<Flow
+  caption="Who talks to whom. Hover a box to light up its connections."
+  steps={[
+    { id: 'browser', label: 'Browser', note: 'A person on the site', kind: 'person' },
+    { id: 'web', label: 'Website', note: 'React, hosted on Vercel', kind: 'web' },
+    { id: 'api', label: 'API', note: 'Express, hosted on Vercel', kind: 'system' },
+    { id: 'db', label: 'Database', note: 'PostgreSQL on Neon', kind: 'data' },
+    { id: 'worker', label: 'Worker', note: 'Go, hosted on Render', kind: 'system' },
+    { id: 'email', label: 'Email', note: 'Resend', kind: 'email' },
+    { id: 'pay', label: 'Payments', note: 'Razorpay', kind: 'money' },
+    { id: 'images', label: 'Images', note: 'Vercel Blob', kind: 'data' },
+  ]}
+  links={[
+    { from: 'browser', to: 'web', label: 'loads pages' },
+    { from: 'browser', to: 'api', label: 'asks for data' },
+    { from: 'browser', to: 'pay', label: 'checkout' },
+    { from: 'browser', to: 'images', label: 'uploads covers' },
+    { from: 'api', to: 'db' },
+    { from: 'api', to: 'worker', label: 'wake up' },
+    { from: 'worker', to: 'db' },
+    { from: 'worker', to: 'email' },
+  ]}
+/>
+
+## What happens on a click
+
+<Steps>
+<Step>
+**The browser asks the API**, sending the sign-in cookie along.
+</Step>
+<Step>
+**The API checks the request**: is the person signed in, allowed, and is the input valid?
+</Step>
+<Step>
+**The API reads or saves data** in the database and answers.
+</Step>
+<Step>
+**Slow work is queued.** If emails need sending, the API saves a note for the worker and wakes it up. See [Background jobs](/docs/platform/background-jobs).
+</Step>
+</Steps>
+
+## Good to know
+
+- The website never touches the database. Everything goes through the API.
+- Images go straight from the browser to storage, never through the API.
+- Development and production each have their own database.
+
+<Accordions>
+<Accordion title="For developers">
+
+- Vercel rewrites every API path to one function, `apps/api/api/index.ts`, which waits on a database connection gate (503 on failure) except for `GET /health/live`.
+- Middleware order: helmet, compression, request logging, CORS allowlist, body parsers, cookie parser, passport, general rate limit, then routes and `errorHandler`.
+- Each module has `routes`, `controller`, `service`, `validation` and `model` files. Inputs are checked with Zod; signed-in routes use `requireAuth`.
+- Health: `GET /health/live` (no database) and `GET /health` (503 when the database is down).
+
+| Part | Main libraries |
+| --- | --- |
+| Web | React 19, Vite, React Router, Tailwind CSS 4, Redux Toolkit, SWR, axios |
+| API | Express 4, Drizzle ORM, pg, Zod 4, passport (Google), jsonwebtoken, bcryptjs, helmet, pino, Resend, Razorpay |
+| Worker | Go 1.26, pgx v5, standard library HTTP |
+| Tooling | pnpm, Turborepo, GitHub Actions, Vercel CLI |
+
+[`apps/api/src/app.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/app.ts) builds the app.
+
+</Accordion>
+</Accordions>

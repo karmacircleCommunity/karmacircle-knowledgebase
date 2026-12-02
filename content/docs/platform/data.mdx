@@ -1,0 +1,65 @@
+---
+title: The data
+description: What KarmaCircle stores and how the main pieces of data connect.
+---
+
+All of KarmaCircle's data lives in one PostgreSQL database.
+Here is what it keeps, in plain words.
+
+## How the main data connects
+
+<Flow
+  caption="The main records and how they relate."
+  steps={[
+    { id: 'users', label: 'Accounts', note: 'Every login', kind: 'person' },
+    { id: 'orgs', label: 'Organizations', note: 'Owned by an account', kind: 'org' },
+    { id: 'follows', label: 'Follows', kind: 'person' },
+    { id: 'events', label: 'Events', note: 'Hosted by an organization', kind: 'event' },
+    { id: 'regs', label: 'Registrations', note: 'Who is going, waiting or asking', kind: 'done' },
+    { id: 'invites', label: 'Invitations', kind: 'email' },
+    { id: 'payments', label: 'Payments', note: 'Support orders', kind: 'money' },
+    { id: 'views', label: 'Profile views', note: 'Raw and per day', kind: 'data' },
+  ]}
+  links={[
+    { from: 'users', to: 'orgs', label: 'owns' },
+    { from: 'users', to: 'follows' },
+    { from: 'orgs', to: 'follows' },
+    { from: 'orgs', to: 'events', label: 'hosts' },
+    { from: 'events', to: 'regs' },
+    { from: 'events', to: 'invites' },
+    { from: 'orgs', to: 'payments' },
+    { from: 'orgs', to: 'views' },
+  ]}
+/>
+
+## What each table holds
+
+| Table | Holds |
+| --- | --- |
+| `users` | every login, personal and organization |
+| `organizations` | each organization's profile |
+| `organization_follows` | who follows which organization |
+| `organization_analytics_events`, `organization_view_daily` | profile views, raw and added up per day |
+| `events` | events, including drafts and cancelled ones |
+| `event_registrations` | one row per person per event |
+| `event_invites` | email invitations to events |
+| `payment_orders` | support payments |
+| `jobs` | the background queue |
+| `rate_limits` | counters that stop too many requests |
+
+## Good to know
+
+- Money is stored in paise (100 paise = 1 rupee), so nothing is lost to rounding.
+- Passwords are stored only as one-way hashes.
+- Each email address and each organization handle can be used only once.
+
+<Accordions>
+<Accordion title="For developers">
+
+- Tables are defined with Drizzle in each module's `*.model.ts` and exported from [`apps/api/src/db/schema.ts`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/apps/api/src/db/schema.ts).
+- Change the schema, run `pnpm --filter karmacircle-api db:generate`, and commit the generated SQL migration. Never edit generated migration metadata.
+- Migrations must work with the code already running: add first, remove or rename in a later release.
+- Related tables point at `organizations.handle` and `users.email`; `payment_orders` uses `restrict` on delete.
+
+</Accordion>
+</Accordions>

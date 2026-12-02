@@ -1,0 +1,71 @@
+---
+title: Deploy and run locally
+description: How changes reach the live site, and how to run KarmaCircle on your own computer.
+---
+
+## How a change goes live
+
+<Flow
+  caption="Every deploy runs the checks first and stops if they fail."
+  steps={[
+    { id: 'push', label: 'Code is pushed', note: 'dev branch or main branch', kind: 'person' },
+    { id: 'checks', label: 'Checks run', note: 'Lint, types, build, tests', kind: 'system' },
+    { id: 'migrate', label: 'Database updated', note: 'API deploys only', kind: 'data' },
+    { id: 'deploy', label: 'Deployed to Vercel', kind: 'web' },
+    { id: 'stop', label: 'Stopped', note: 'Nothing changes', kind: 'time' },
+  ]}
+  links={[
+    { from: 'push', to: 'checks' },
+    { from: 'checks', to: 'migrate', label: 'pass' },
+    { from: 'checks', to: 'stop', label: 'fail' },
+    { from: 'migrate', to: 'deploy' },
+  ]}
+/>
+
+- There are two copies of the whole system: **dev** for trying things, and **production** for real people.
+- The website and the API deploy separately, each only when its own code changed.
+- The worker runs on Render from a small Docker image.
+
+## Run it on your computer
+
+<Steps>
+<Step>
+**Install** Git, Node.js 22, pnpm and PostgreSQL 17 (Go 1.26 too, for the worker).
+</Step>
+<Step>
+**Set up**: clone the code, run `pnpm install`, and copy the two `.env.example` files to `.env`.
+</Step>
+<Step>
+**Fill the database**: `pnpm --filter karmacircle-api db:migrate`, then `db:seed` for demo data.
+</Step>
+<Step>
+**Start**: `pnpm dev`, then open `http://localhost:3000`.
+</Step>
+</Steps>
+
+| Part | Local address |
+| --- | --- |
+| Website | `http://localhost:3000` |
+| API | `http://localhost:5050` (docs at `/docs`) |
+| Worker | `http://localhost:8080` |
+
+Never point your local setup at the production database.
+
+<Accordions>
+<Accordion title="For developers">
+
+| Workflow | Branch | Deploys |
+| --- | --- | --- |
+| `api-production.yml` | `main` | Production API, with migrations |
+| `api-production-dev.yml` | `dev` | Dev API, with migrations |
+| `web-prodtest.yml` | `main` | Production website |
+| `web-production-dev.yml` | `dev` | Dev website |
+| `worker-wake.yml` | `main` | Nothing; calls the worker's `/wake` hourly |
+| `ci.yml` | pull requests and reuse | Checks only |
+
+- Deploys use `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`; deploys of one workflow run one at a time.
+- Useful commands: `pnpm lint`, `pnpm type-check`, `pnpm build`, `pnpm test`, and `go vet ./...` in `apps/worker`.
+- Full guide: [`docs/LocalDevSetup.md`](https://github.com/karmacircleCommunity/KarmaCircle/blob/main/docs/LocalDevSetup.md).
+
+</Accordion>
+</Accordions>
