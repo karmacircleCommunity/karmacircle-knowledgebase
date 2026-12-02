@@ -4,6 +4,7 @@ This repository is the public knowledge base at https://knowledgebase.karmacircl
 It explains how KarmaCircle works, for people (diagrams, plain language) and for AI tools (precise names, routes, tables and files).
 The source of truth is always the code in https://github.com/karmacircleCommunity/KarmaCircle.
 When a page and the code disagree, the code wins and the page must be fixed.
+The developer docs in the app repo (`docs/specs/` and `apps/api/docs/specs/`) link back here, and their `AGENTS.md` asks every change to update the matching page here.
 
 ## Stack
 
